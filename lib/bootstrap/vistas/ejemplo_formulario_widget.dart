@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../ui/esquema/esquema_app.dart';
 import '../../ui/esquemas/tipos/esquema_formulario.dart';
 import '../../ui/widgets/encabezado/slots/encabezado_titulo.dart';
-import '../../ui/widgets/menu_lateral_widget.dart';
 
 /// Vista de ejemplo para el tipo FORMULARIO.
 /// Depende de: EsquemaFormulario, EsquemaApp y MenuLateralWidget.
@@ -26,7 +25,7 @@ class EjemploFormularioWidget extends StatelessWidget {
 
     return EsquemaApp(
       plantilla: plantilla,
-      drawer: const MenuLateralWidget(),
+      drawer: null,
     );
   }
 

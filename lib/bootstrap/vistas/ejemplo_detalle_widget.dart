@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../ui/esquema/esquema_app.dart';
 import '../../ui/esquemas/tipos/esquema_detalle.dart';
 import '../../ui/widgets/encabezado/slots/encabezado_titulo.dart';
-import '../../ui/widgets/menu_lateral_widget.dart';
 
 /// Vista de ejemplo para el tipo DETALLE.
 /// Depende de: EsquemaDetalle, EsquemaApp y MenuLateralWidget.
@@ -37,7 +36,7 @@ class EjemploDetalleWidget extends StatelessWidget {
 
     return EsquemaApp(
       plantilla: plantilla,
-      drawer: const MenuLateralWidget(),
+      drawer: null,
     );
   }
 
