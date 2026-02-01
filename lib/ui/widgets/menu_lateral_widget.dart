@@ -258,7 +258,7 @@ class _UserFixed extends StatelessWidget {
           // Avatar placeholder
           CircleAvatar(
             radius: 22,
-            backgroundColor: Theme.of(context).colorScheme.surfaceVariant,
+            backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
             child: const Icon(Icons.person_outline),
           ),
           const SizedBox(width: 12),
@@ -271,7 +271,7 @@ class _UserFixed extends StatelessWidget {
                 Text(
                   userRole,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).textTheme.bodySmall?.color?.withOpacity(0.75),
+                    color: Theme.of(context).textTheme.bodySmall?.color?.withValues(alpha: 0.75),
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -341,7 +341,7 @@ class _DrawerItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final selectedColor = Theme.of(context).colorScheme.primary;
     final baseColor = Theme.of(context).iconTheme.color ?? Colors.white;
-    final iconColor = isSelected ? selectedColor : baseColor.withOpacity(0.85);
+    final iconColor = isSelected ? selectedColor : baseColor.withValues(alpha: 0.85);
     final textColor = isSelected ? selectedColor : (Theme.of(context).textTheme.bodyMedium?.color ?? Colors.white);
 
     return ListTile(
@@ -352,7 +352,7 @@ class _DrawerItem extends StatelessWidget {
           ? Text(
         trailingText!,
         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-          color: Theme.of(context).textTheme.bodySmall?.color?.withOpacity(0.70),
+          color: Theme.of(context).textTheme.bodySmall?.color?.withValues(alpha: 0.70),
         ),
       )
           : const Icon(Icons.chevron_right),
