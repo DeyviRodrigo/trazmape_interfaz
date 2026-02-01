@@ -6,32 +6,21 @@ import '../../ui/widgets/encabezado/slots/encabezado_menu.dart';
 import '../../ui/widgets/encabezado/slots/encabezado_titulo.dart';
 import '../../ui/widgets/menu_lateral_widget.dart';
 
-/// Page: ejemplo tipo DATA.
-/// El Scaffold lo construye EsquemaApp.
+/// Page: ejemplo tipo DATA usando el esquema base.
 class EjemploDataWidget extends StatelessWidget {
   const EjemploDataWidget({super.key});
 
   @override
   Widget build(BuildContext context) {
-    // Depende de:
-    // - ui/esquemas/tipos/esquema_data.dart (EsquemaData)
-    final plantilla = EsquemaData.construir(
-      // Encabezado: botón menú (abre drawer).
-      // Builder se usa para tener un context debajo del Scaffold y abrir el Drawer.
+    final plantilla = EsquemaData.construir( // EsquemaData (esquema_data.dart)
       menu: Builder(
-        builder: (ctx) => EncabezadoMenu(
-          // Depende de:
-          // - ui/widgets/encabezado/slots/encabezado_menu.dart (EncabezadoMenu)
+        builder: (ctx) => EncabezadoMenu( // EncabezadoMenu (encabezado_menu.dart)
           onPressed: () => Scaffold.of(ctx).openDrawer(),
         ),
       ),
-
-      // Encabezado: título.
-      // Depende de:
-      // - ui/widgets/encabezado/slots/encabezado_titulo.dart (EncabezadoTitulo)
-      titulo: const EncabezadoTitulo(titulo: 'Ejemplo DATA'),
-
-      // Encabezado: acciones (demo).
+      titulo: const EncabezadoTitulo( // EncabezadoTitulo (encabezado_titulo.dart)
+        titulo: 'Ejemplo DATA',
+      ),
       accionesEncabezado: [
         IconButton(
           tooltip: 'Refrescar',
@@ -39,26 +28,19 @@ class EjemploDataWidget extends StatelessWidget {
           onPressed: () {},
         ),
       ],
-
-      // Contenido (organismos).
       accionesSuperiores: _accionesSuperiores(),
       contenidoPrincipal: _contenidoPrincipal(),
       accionesFlotantes: _accionesFlotantes(),
-
-      // Pie: accesos directos.
       accesosDirectos: _accesosDirectos(),
     );
 
-    // Depende de:
-    // - ui/esquema/esquema_app.dart (EsquemaApp)
-    // - ui/widgets/menu_lateral_widget.dart (MenuLateralWidget)
-    return EsquemaApp(
+    return EsquemaApp( // EsquemaApp (esquema_app.dart)
       plantilla: plantilla,
-      drawer: const MenuLateralWidget(),
+      drawer: const MenuLateralWidget(), // MenuLateralWidget (menu_lateral_widget.dart)
     );
   }
 
-  /// Organismo: acciones superiores del DATA (buscador + sede + filtros).
+  /// Organismo: acciones superiores (buscador + sede + filtros).
   static Widget _accionesSuperiores() {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
@@ -111,7 +93,7 @@ class EjemploDataWidget extends StatelessWidget {
     );
   }
 
-  /// Organismo: contenido principal (placeholder de tabla).
+  /// Organismo: contenido principal (placeholder).
   static Widget _contenidoPrincipal() {
     return Center(
       child: Text(
@@ -135,7 +117,7 @@ class EjemploDataWidget extends StatelessWidget {
     );
   }
 
-  /// Organismo: accesos directos del pie (5 items).
+  /// Organismo: accesos directos (5 items).
   static List<Widget> _accesosDirectos() {
     return [
       _AccesoDirectoWidget(
