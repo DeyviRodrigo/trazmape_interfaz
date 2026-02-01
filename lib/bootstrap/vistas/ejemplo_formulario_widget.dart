@@ -4,31 +4,29 @@ import '../../ui/esquema/esquema_app.dart';
 import '../../ui/esquemas/tipos/esquema_formulario.dart';
 import '../../ui/widgets/encabezado/slots/encabezado_titulo.dart';
 
-/// Vista de ejemplo para el tipo FORMULARIO.
-/// Depende de: EsquemaFormulario, EsquemaApp y MenuLateralWidget.
-/// No debe: crear Scaffold propio fuera de EsquemaApp.
+/// Page: ejemplo tipo FORMULARIO usando el esquema base.
 class EjemploFormularioWidget extends StatelessWidget {
   const EjemploFormularioWidget({super.key});
 
-  /// Construye una PlantillaUI tipo FORMULARIO con contenido placeholder.
-  /// Depende de: EsquemaFormulario y widgets base de Flutter.
-  /// No debe: ejecutar validaciones ni persistir datos.
   @override
   Widget build(BuildContext context) {
-    final plantilla = EsquemaFormulario.construir(
-      titulo: const EncabezadoTitulo(titulo: 'Ejemplo FORMULARIO'),
+    final plantilla = EsquemaFormulario.construir( // EsquemaFormulario (esquema_formulario.dart)
+      titulo: const EncabezadoTitulo( // EncabezadoTitulo (encabezado_titulo.dart)
+        titulo: 'Ejemplo FORMULARIO',
+      ),
       accionesSuperiores: _accionesSuperiores(),
       contenidoPrincipal: _contenidoPrincipal(),
       accionesFlotantes: null,
       accionesProcesamiento: _accionesProcesamiento(),
     );
 
-    return EsquemaApp(
+    return EsquemaApp( // EsquemaApp (esquema_app.dart)
       plantilla: plantilla,
       drawer: null,
     );
   }
 
+  /// Organismo: acciones superiores (mensaje de contexto).
   static Widget _accionesSuperiores() {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
@@ -42,6 +40,7 @@ class EjemploFormularioWidget extends StatelessWidget {
     );
   }
 
+  /// Organismo: contenido principal (placeholder).
   static Widget _contenidoPrincipal() {
     return const Center(
       child: Text(
@@ -51,6 +50,7 @@ class EjemploFormularioWidget extends StatelessWidget {
     );
   }
 
+  /// Organismo: acciones de procesamiento.
   static List<Widget> _accionesProcesamiento() {
     return [
       FilledButton(

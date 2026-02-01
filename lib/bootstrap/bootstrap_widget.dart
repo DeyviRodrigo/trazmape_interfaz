@@ -5,7 +5,7 @@ import 'vistas/ejemplo_detalle_widget.dart';
 import 'vistas/ejemplo_formulario_widget.dart';
 import 'vistas/ejemplo_informe_widget.dart';
 
-/// Menú inicial para abrir vistas de ejemplo (DATA / FORMULARIO / DETALLE / INFORME).
+/// Page: menú inicial de vistas de ejemplo.
 class BootstrapWidget extends StatelessWidget {
   const BootstrapWidget({super.key});
 
@@ -22,22 +22,22 @@ class BootstrapWidget extends StatelessWidget {
       _BootstrapItemData(
         title: 'Vista ejemplo DATA',
         icon: Icons.table_chart_outlined,
-        page: const EjemploDataWidget(),
+        page: const EjemploDataWidget(), // EjemploDataWidget (ejemplo_data_widget.dart)
       ),
       _BootstrapItemData(
         title: 'Vista ejemplo FORMULARIO',
         icon: Icons.edit_note_outlined,
-        page: const EjemploFormularioWidget(),
+        page: const EjemploFormularioWidget(), // EjemploFormularioWidget (ejemplo_formulario_widget.dart)
       ),
       _BootstrapItemData(
         title: 'Vista ejemplo DETALLE',
         icon: Icons.info_outline,
-        page: const EjemploDetalleWidget(),
+        page: const EjemploDetalleWidget(), // EjemploDetalleWidget (ejemplo_detalle_widget.dart)
       ),
       _BootstrapItemData(
         title: 'Vista ejemplo INFORME',
         icon: Icons.insights_outlined,
-        page: const EjemploInformeWidget(),
+        page: const EjemploInformeWidget(), // EjemploInformeWidget (ejemplo_informe_widget.dart)
       ),
     ];
 
@@ -61,7 +61,7 @@ class BootstrapWidget extends StatelessWidget {
   }
 }
 
-/// Datos internos del menú (evita repetir código).
+/// Modelo: item interno del menú.
 class _BootstrapItemData {
   final String title;
   final IconData icon;
@@ -74,6 +74,7 @@ class _BootstrapItemData {
   });
 }
 
+/// Molécula: tarjeta de navegación del menú.
 class _BootstrapItem extends StatelessWidget {
   final String title;
   final IconData icon;

@@ -1,13 +1,8 @@
 import 'package:flutter/material.dart';
 import '../modelo/plantilla_ui.dart';
 
-/// Esquema para pantallas tipo INFORME (dashboard/visualización).
-/// Depende de: PlantillaUI y submodelos.
-/// No debe: crear Scaffold ni ejecutar lógica de negocio.
+/// Esquema: informe con encabezado completo y accesos directos.
 class EsquemaInforme {
-  /// Construye una PlantillaUI con encabezado completo y accesos directos.
-  /// Depende de: EncabezadoUI, ContenidoUI, PieUI.
-  /// No debe: consultar datos remotos.
   static PlantillaUI construir({
     required Widget menu,
     required Widget titulo,
@@ -18,18 +13,18 @@ class EsquemaInforme {
 
     required List<Widget> accesosDirectos,
   }) {
-    return PlantillaUI(
-      encabezado: EncabezadoUI(
+    return PlantillaUI( // PlantillaUI (plantilla_ui.dart)
+      encabezado: EncabezadoUI( // EncabezadoUI (plantilla_ui.dart)
         menu: menu,
         titulo: titulo,
         acciones: accionesEncabezado,
       ),
-      contenido: ContenidoUI(
+      contenido: ContenidoUI( // ContenidoUI (plantilla_ui.dart)
         accionesSuperiores: accionesSuperiores,
         principal: contenidoPrincipal,
         accionesFlotantes: null,
       ),
-      pie: PieUI(
+      pie: PieUI( // PieUI (plantilla_ui.dart)
         accesosDirectos: accesosDirectos,
         procesamiento: const [],
       ),

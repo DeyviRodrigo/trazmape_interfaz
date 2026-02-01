@@ -1,13 +1,8 @@
 import 'package:flutter/material.dart';
 import '../modelo/plantilla_ui.dart';
 
-/// Esquema para pantallas tipo DETALLE (vista y acciones).
-/// Depende de: PlantillaUI y submodelos.
-/// No debe: crear Scaffold ni ejecutar operaciones de negocio.
+/// Esquema: detalle con pie de procesamiento.
 class EsquemaDetalle {
-  /// Construye una PlantillaUI con encabezado y pie de procesamiento.
-  /// Depende de: EncabezadoUI, ContenidoUI, PieUI.
-  /// No debe: persistir cambios ni gestionar navegación.
   static PlantillaUI construir({
     required Widget titulo,
     List<Widget> accionesEncabezado = const [],
@@ -15,20 +10,20 @@ class EsquemaDetalle {
     Widget? accionesSuperiores,
     required Widget contenidoPrincipal,
 
-    required List<Widget> accionesProcesamiento, // por ejemplo: [Salir]
+    required List<Widget> accionesProcesamiento,
   }) {
-    return PlantillaUI(
-      encabezado: EncabezadoUI(
-        menu: null, // en detalle puedes decidir si hay menú; por defecto no.
+    return PlantillaUI( // PlantillaUI (plantilla_ui.dart)
+      encabezado: EncabezadoUI( // EncabezadoUI (plantilla_ui.dart)
+        menu: null,
         titulo: titulo,
         acciones: accionesEncabezado,
       ),
-      contenido: ContenidoUI(
+      contenido: ContenidoUI( // ContenidoUI (plantilla_ui.dart)
         accionesSuperiores: accionesSuperiores,
         principal: contenidoPrincipal,
         accionesFlotantes: null,
       ),
-      pie: PieUI(
+      pie: PieUI( // PieUI (plantilla_ui.dart)
         accesosDirectos: const [],
         procesamiento: accionesProcesamiento,
       ),

@@ -1,18 +1,14 @@
 import 'package:flutter/material.dart';
 
-/// Drawer del menú lateral con secciones fijas y listas estáticas.
-/// Depende de: Flutter Material (Drawer, ListView, ListTile).
-/// No debe: implementar navegación real ni leer configuración remota.
+/// Organismo: menú lateral con secciones fijas.
 class MenuLateralWidget extends StatelessWidget {
   final String appName;
   final String userName;
   final String userRole;
 
-  // Callbacks (por ahora vacíos o SnackBar). Luego los conectas a navegación real.
   final VoidCallback? onIniciarSesion;
   final VoidCallback? onCerrarSesion;
 
-  // Selección opcional para resaltar ítems (futuro)
   final String? selectedItemId;
 
   const MenuLateralWidget({
@@ -25,42 +21,30 @@ class MenuLateralWidget extends StatelessWidget {
     this.selectedItemId,
   });
 
-  /// Construye el Drawer con las 5 secciones requeridas.
-  /// Depende de: Drawer, SafeArea, ListView.
-  /// No debe: mutar estado global de navegación.
   @override
   Widget build(BuildContext context) {
     return Drawer(
       child: SafeArea(
         child: Column(
           children: [
-            // =========================
-            // Sección 1: Superior fija
-            // =========================
             _HeaderFixed(appName: appName),
 
             const Divider(height: 1),
 
-            // ==========================================
-            // Secciones 2,3,4: Scroll (contenido dinámico)
-            // ==========================================
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 children: [
-                  // Sección 2: Formularios
                   _SectionTitle(title: 'FORMULARIOS'),
                   ..._buildFormItems(context),
 
                   const Divider(height: 24),
 
-                  // Sección 3: Informe
                   _SectionTitle(title: 'INFORMES'),
                   ..._buildReportItems(context),
 
                   const Divider(height: 24),
 
-                  // Sección 4: Funcionalidades (sin título)
                   ..._buildUtilityItems(context),
                 ],
               ),
@@ -68,9 +52,6 @@ class MenuLateralWidget extends StatelessWidget {
 
             const Divider(height: 1),
 
-            // =========================
-            // Sección 5: Usuario fija
-            // =========================
             _UserFixed(
               userName: userName,
               userRole: userRole,
@@ -150,7 +131,6 @@ class MenuLateralWidget extends StatelessWidget {
   }
 
   List<Widget> _buildUtilityItems(BuildContext context) {
-    // Sin título, como pediste
     final utilities = <_MenuItemData>[
       _MenuItemData(id: 'util_feedback', label: 'Dejar comentarios', icon: Icons.chat_bubble_outline),
       _MenuItemData(id: 'util_tema', label: 'Tema', icon: Icons.palette_outlined, trailingText: 'Oscuro'),
@@ -176,7 +156,6 @@ class MenuLateralWidget extends StatelessWidget {
   }
 
   IconData _formIconForIndex(int i) {
-    // Un set simple de íconos distintos (placeholder)
     const icons = [
       Icons.description_outlined,
       Icons.article_outlined,
@@ -202,6 +181,7 @@ class MenuLateralWidget extends StatelessWidget {
   }
 }
 
+/// Molécula: cabecera fija del menú.
 class _HeaderFixed extends StatelessWidget {
   final String appName;
 
@@ -213,7 +193,6 @@ class _HeaderFixed extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
       child: Row(
         children: [
-          // Logo placeholder (reemplazas por Image.asset / Svg)
           Container(
             width: 44,
             height: 44,
@@ -236,6 +215,7 @@ class _HeaderFixed extends StatelessWidget {
   }
 }
 
+/// Molécula: bloque de usuario fijo.
 class _UserFixed extends StatelessWidget {
   final String userName;
   final String userRole;
@@ -255,7 +235,6 @@ class _UserFixed extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
       child: Row(
         children: [
-          // Avatar placeholder
           CircleAvatar(
             radius: 22,
             backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
@@ -300,6 +279,7 @@ class _UserFixed extends StatelessWidget {
   }
 }
 
+/// Molécula: título de sección.
 class _SectionTitle extends StatelessWidget {
   final String title;
   const _SectionTitle({required this.title});
@@ -322,6 +302,7 @@ class _SectionTitle extends StatelessWidget {
   }
 }
 
+/// Molécula: item de menú lateral.
 class _DrawerItem extends StatelessWidget {
   final String label;
   final IconData icon;
@@ -362,6 +343,7 @@ class _DrawerItem extends StatelessWidget {
   }
 }
 
+/// Modelo: item de menú lateral.
 class _MenuItemData {
   final String id;
   final String label;

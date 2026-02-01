@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 
 import 'bootstrap/bootstrap_widget.dart';
 
-/// Entrada de la app.
+/// Entrada principal de la app.
 void main() => runApp(const MyApp());
 
-/// Widget raíz: tema + pantalla inicial (Bootstrap).
+/// App: configuración base y pantalla inicial.
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
@@ -15,14 +15,12 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'TrazMAPE - Base UI',
 
-      // Tema global (temporal).
       theme: ThemeData(
         brightness: Brightness.dark,
         useMaterial3: true,
       ),
 
-      // Navegador interno para ver ejemplos (data/form/detalle/informe).
-      home: const BootstrapWidget(),
+      home: const BootstrapWidget(), // BootstrapWidget (bootstrap_widget.dart)
     );
   }
 }

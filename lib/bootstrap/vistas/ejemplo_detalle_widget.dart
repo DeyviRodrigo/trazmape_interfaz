@@ -4,19 +4,16 @@ import '../../ui/esquema/esquema_app.dart';
 import '../../ui/esquemas/tipos/esquema_detalle.dart';
 import '../../ui/widgets/encabezado/slots/encabezado_titulo.dart';
 
-/// Vista de ejemplo para el tipo DETALLE.
-/// Depende de: EsquemaDetalle, EsquemaApp y MenuLateralWidget.
-/// No debe: crear Scaffold propio fuera de EsquemaApp.
+/// Page: ejemplo tipo DETALLE usando el esquema base.
 class EjemploDetalleWidget extends StatelessWidget {
   const EjemploDetalleWidget({super.key});
 
-  /// Construye una PlantillaUI tipo DETALLE con contenido placeholder.
-  /// Depende de: EsquemaDetalle y widgets base de Flutter.
-  /// No debe: ejecutar operaciones de negocio reales.
   @override
   Widget build(BuildContext context) {
-    final plantilla = EsquemaDetalle.construir(
-      titulo: const EncabezadoTitulo(titulo: 'Ejemplo DETALLE'),
+    final plantilla = EsquemaDetalle.construir( // EsquemaDetalle (esquema_detalle.dart)
+      titulo: const EncabezadoTitulo( // EncabezadoTitulo (encabezado_titulo.dart)
+        titulo: 'Ejemplo DETALLE',
+      ),
       accionesEncabezado: [
         IconButton(
           tooltip: 'Editar',
@@ -34,12 +31,13 @@ class EjemploDetalleWidget extends StatelessWidget {
       accionesProcesamiento: _accionesProcesamiento(),
     );
 
-    return EsquemaApp(
+    return EsquemaApp( // EsquemaApp (esquema_app.dart)
       plantilla: plantilla,
       drawer: null,
     );
   }
 
+  /// Organismo: acciones superiores (mensaje de contexto).
   static Widget _accionesSuperiores() {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
@@ -53,6 +51,7 @@ class EjemploDetalleWidget extends StatelessWidget {
     );
   }
 
+  /// Organismo: contenido principal (placeholder).
   static Widget _contenidoPrincipal() {
     return const Center(
       child: Text(
@@ -62,6 +61,7 @@ class EjemploDetalleWidget extends StatelessWidget {
     );
   }
 
+  /// Organismo: acciones de procesamiento.
   static List<Widget> _accionesProcesamiento() {
     return [
       OutlinedButton.icon(

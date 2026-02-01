@@ -6,24 +6,21 @@ import '../../ui/widgets/encabezado/slots/encabezado_menu.dart';
 import '../../ui/widgets/encabezado/slots/encabezado_titulo.dart';
 import '../../ui/widgets/menu_lateral_widget.dart';
 
-/// Vista de ejemplo para el tipo INFORME.
-/// Depende de: EsquemaInforme, EsquemaApp y MenuLateralWidget.
-/// No debe: crear Scaffold propio fuera de EsquemaApp.
+/// Page: ejemplo tipo INFORME usando el esquema base.
 class EjemploInformeWidget extends StatelessWidget {
   const EjemploInformeWidget({super.key});
 
-  /// Construye una PlantillaUI tipo INFORME con contenido placeholder.
-  /// Depende de: EsquemaInforme y widgets base de Flutter.
-  /// No debe: ejecutar reportes reales.
   @override
   Widget build(BuildContext context) {
-    final plantilla = EsquemaInforme.construir(
+    final plantilla = EsquemaInforme.construir( // EsquemaInforme (esquema_informe.dart)
       menu: Builder(
-        builder: (ctx) => EncabezadoMenu(
+        builder: (ctx) => EncabezadoMenu( // EncabezadoMenu (encabezado_menu.dart)
           onPressed: () => Scaffold.of(ctx).openDrawer(),
         ),
       ),
-      titulo: const EncabezadoTitulo(titulo: 'Ejemplo INFORME'),
+      titulo: const EncabezadoTitulo( // EncabezadoTitulo (encabezado_titulo.dart)
+        titulo: 'Ejemplo INFORME',
+      ),
       accionesEncabezado: [
         IconButton(
           tooltip: 'Imprimir',
@@ -41,12 +38,13 @@ class EjemploInformeWidget extends StatelessWidget {
       accesosDirectos: _accesosDirectos(),
     );
 
-    return EsquemaApp(
+    return EsquemaApp( // EsquemaApp (esquema_app.dart)
       plantilla: plantilla,
-      drawer: const MenuLateralWidget(),
+      drawer: const MenuLateralWidget(), // MenuLateralWidget (menu_lateral_widget.dart)
     );
   }
 
+  /// Organismo: acciones superiores (resumen).
   static Widget _accionesSuperiores() {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
@@ -60,6 +58,7 @@ class EjemploInformeWidget extends StatelessWidget {
     );
   }
 
+  /// Organismo: contenido principal (placeholder).
   static Widget _contenidoPrincipal() {
     return const Center(
       child: Text(
@@ -69,6 +68,7 @@ class EjemploInformeWidget extends StatelessWidget {
     );
   }
 
+  /// Organismo: accesos directos (appSheet).
   static List<Widget> _accesosDirectos() {
     return [
       _AccesoDirectoAppSheet(
@@ -100,9 +100,7 @@ class EjemploInformeWidget extends StatelessWidget {
   }
 }
 
-/// Botón de acceso directo estilo appSheet.
-/// Depende de: Flutter Material (InkWell, Icon, Text).
-/// No debe: ejecutar lógica de negocio.
+/// Molécula: botón de acceso directo estilo appSheet.
 class _AccesoDirectoAppSheet extends StatelessWidget {
   final String label;
   final IconData icon;
@@ -114,9 +112,6 @@ class _AccesoDirectoAppSheet extends StatelessWidget {
     required this.onTap,
   });
 
-  /// Construye el botón para el pie de página.
-  /// Depende de: ThemeData para colores.
-  /// No debe: modificar estado global.
   @override
   Widget build(BuildContext context) {
     final baseColor = Theme.of(context).iconTheme.color ?? Colors.white;

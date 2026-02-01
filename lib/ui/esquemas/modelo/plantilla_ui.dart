@@ -1,16 +1,11 @@
 import 'package:flutter/material.dart';
 
-/// Modelo base que describe qué va en Encabezado / Contenido / Pie.
-/// Depende de: Flutter widgets para construir la UI.
-/// No debe: conocer módulos, rutas ni lógica de negocio.
+/// Modelo base: estructura de la plantilla UI.
 class PlantillaUI {
-  /// Modelo del encabezado.
   final EncabezadoUI encabezado;
 
-  /// Modelo del contenido.
   final ContenidoUI contenido;
 
-  /// Modelo del pie.
   final PieUI pie;
 
   const PlantillaUI({
@@ -20,9 +15,7 @@ class PlantillaUI {
   });
 }
 
-/// Encabezado en 3 piezas: menú / título / acciones.
-/// Depende de: Flutter widgets y slots del encabezado.
-/// No debe: manejar navegación ni lógica de permisos.
+/// Modelo: encabezado de la plantilla.
 class EncabezadoUI {
   final Widget? menu;
   final Widget titulo;
@@ -35,13 +28,11 @@ class EncabezadoUI {
   });
 }
 
-/// Contenido en 3 subzonas: acciones superiores / principal / flotantes.
-/// Depende de: Flutter widgets proporcionados por cada vista.
-/// No debe: modificar el layout global ni conocer Scaffold.
+/// Modelo: contenido de la plantilla.
 class ContenidoUI {
-  final Widget? accionesSuperiores; // buscar, filtros, etc.
-  final Widget principal; // tabla, formulario, dashboard, etc.
-  final Widget? accionesFlotantes; // FAB, speed-dial, etc.
+  final Widget? accionesSuperiores;
+  final Widget principal;
+  final Widget? accionesFlotantes;
 
   const ContenidoUI({
     this.accionesSuperiores,
@@ -50,9 +41,7 @@ class ContenidoUI {
   });
 }
 
-/// Pie con botones de accesos directos o procesamiento.
-/// Depende de: Flutter widgets entregados por la vista.
-/// No debe: decidir reglas de negocio ni navegación.
+/// Modelo: pie de la plantilla.
 class PieUI {
   final List<Widget> accesosDirectos;
   final List<Widget> procesamiento;

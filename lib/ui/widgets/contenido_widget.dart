@@ -2,11 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../esquemas/modelo/plantilla_ui.dart';
 
-/// Widget reutilizable para la sección CONTENIDO.
-/// Depende de: ContenidoUI (plantilla_ui.dart).
-/// No debe: decidir navegación ni lógica de negocio.
+/// Organismo: contenido principal de la plantilla.
 class ContenidoWidget extends StatelessWidget {
-  /// Modelo de contenido que define las subzonas.
   final ContenidoUI contenido;
 
   const ContenidoWidget({
@@ -14,9 +11,6 @@ class ContenidoWidget extends StatelessWidget {
     required this.contenido,
   });
 
-  /// Construye el body con acciones superiores, contenido principal y flotantes.
-  /// Depende de: Flutter Material (SafeArea, Stack, Column).
-  /// No debe: modificar los widgets entregados por ContenidoUI.
   @override
   Widget build(BuildContext context) {
     return SafeArea(

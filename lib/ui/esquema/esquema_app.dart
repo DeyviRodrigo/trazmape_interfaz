@@ -5,13 +5,10 @@ import '../secciones/seccion_encabezado.dart';
 import '../secciones/seccion_contenido.dart';
 import '../secciones/seccion_pie.dart';
 
-/// Scaffold base que ensambla encabezado, contenido y pie.
-/// Depende de: PlantillaUI y secciones (Seccion*Widget).
-/// No debe: decidir si la UI es data/formulario/detalle/informe.
+/// Layout: scaffold base que ensambla encabezado, contenido y pie.
 class EsquemaApp extends StatefulWidget {
   final PlantillaUI plantilla;
 
-  /// El Drawer se pasa ya construido. El esquema NO debe conocer usuario/rol.
   final Widget? drawer;
 
   const EsquemaApp({
@@ -27,7 +24,6 @@ class EsquemaApp extends StatefulWidget {
 class _EsquemaAppState extends State<EsquemaApp> {
   @override
   Widget build(BuildContext context) {
-    // ====== 1) Calcular tamaños globales para el pie ======
     final media = MediaQuery.of(context);
     final size = media.size;
 
@@ -60,23 +56,21 @@ class _EsquemaAppState extends State<EsquemaApp> {
 
     final double bottomInset = media.padding.bottom;
 
-    // ====== 2) Instanciar secciones desde la PlantillaUI ======
-    final encabezado = SeccionEncabezadoWidget(
+    final encabezado = SeccionEncabezadoWidget( // SeccionEncabezadoWidget (seccion_encabezado.dart)
       encabezado: widget.plantilla.encabezado,
       drawerWidget: widget.drawer,
     );
 
-    final contenido = SeccionContenidoWidget(
+    final contenido = SeccionContenidoWidget( // SeccionContenidoWidget (seccion_contenido.dart)
       contenido: widget.plantilla.contenido,
     );
 
-    final pie = SeccionPieWidget(
+    final pie = SeccionPieWidget( // SeccionPieWidget (seccion_pie.dart)
       pie: widget.plantilla.pie,
       barHeight: barHeight,
       bottomInset: bottomInset,
     );
 
-    // ====== 3) Ensamblar Scaffold ======
     return Scaffold(
       appBar: encabezado.appBar(context),
       drawer: encabezado.drawer(context),

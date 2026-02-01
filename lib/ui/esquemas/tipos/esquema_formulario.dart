@@ -1,13 +1,8 @@
 import 'package:flutter/material.dart';
 import '../modelo/plantilla_ui.dart';
 
-/// Esquema para pantallas tipo FORMULARIO (entrada de datos).
-/// Depende de: PlantillaUI y submodelos.
-/// No debe: crear Scaffold ni manejar persistencia.
+/// Esquema: formulario con pie de procesamiento.
 class EsquemaFormulario {
-  /// Construye una PlantillaUI con encabezado simple y pie de procesamiento.
-  /// Depende de: EncabezadoUI, ContenidoUI, PieUI.
-  /// No debe: ejecutar validaciones ni guardar datos.
   static PlantillaUI construir({
     required Widget titulo,
 
@@ -17,18 +12,18 @@ class EsquemaFormulario {
 
     required List<Widget> accionesProcesamiento,
   }) {
-    return PlantillaUI(
-      encabezado: EncabezadoUI(
+    return PlantillaUI( // PlantillaUI (plantilla_ui.dart)
+      encabezado: EncabezadoUI( // EncabezadoUI (plantilla_ui.dart)
         menu: null,
         titulo: titulo,
         acciones: const [],
       ),
-      contenido: ContenidoUI(
+      contenido: ContenidoUI( // ContenidoUI (plantilla_ui.dart)
         accionesSuperiores: accionesSuperiores,
         principal: contenidoPrincipal,
         accionesFlotantes: accionesFlotantes,
       ),
-      pie: PieUI(
+      pie: PieUI( // PieUI (plantilla_ui.dart)
         accesosDirectos: const [],
         procesamiento: accionesProcesamiento,
       ),

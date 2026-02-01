@@ -5,17 +5,12 @@ import '../slots/encabezado_acciones.dart';
 import '../slots/encabezado_menu.dart';
 import '../slots/encabezado_titulo.dart';
 
-/// Constructor utilitario para armar el encabezado con slots.
-/// Depende de: widgets/encabezado/slots/* y EncabezadoWidget.
-/// No debe: contener lógica de navegación ni estado de pantalla.
+/// Utilidad: constructor del encabezado con slots.
 class ConstructorEncabezado {
-  /// Texto principal del encabezado.
   final String titulo;
 
-  /// Widgets que quieras mostrar a la derecha (pueden ser acciones o cualquier widget).
   final List<Widget> accionesWidgets;
 
-  /// Si quieres reemplazar el menú por otro widget en el futuro, lo pasas aquí.
   final Widget? menuOverride;
 
   const ConstructorEncabezado({
@@ -24,22 +19,22 @@ class ConstructorEncabezado {
     this.menuOverride,
   });
 
-  /// Construye un AppBar basado en los slots del encabezado.
-  /// Depende de: EncabezadoMenu, EncabezadoTitulo, EncabezadoAcciones.
-  /// No debe: instanciar Scaffold ni modificar estado global.
   PreferredSizeWidget construir(BuildContext context) {
-    // Importante: para que el botón menú pueda llamar Scaffold.of(context)
     final Widget menu = menuOverride ??
         Builder(
-          builder: (ctx) => EncabezadoMenu(
+          builder: (ctx) => EncabezadoMenu( // EncabezadoMenu (encabezado_menu.dart)
             onPressed: () => Scaffold.of(ctx).openDrawer(),
           ),
         );
 
-    return EncabezadoWidget(
+    return EncabezadoWidget( // EncabezadoWidget (encabezado_widget.dart)
       menu: menu,
-      titulo: EncabezadoTitulo(titulo: titulo),
-      acciones: EncabezadoAcciones.construir(accionesWidgets),
+      titulo: EncabezadoTitulo( // EncabezadoTitulo (encabezado_titulo.dart)
+        titulo: titulo,
+      ),
+      acciones: EncabezadoAcciones.construir( // EncabezadoAcciones (encabezado_acciones.dart)
+        accionesWidgets,
+      ),
     );
   }
 }
