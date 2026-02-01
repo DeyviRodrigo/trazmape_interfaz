@@ -1,7 +1,13 @@
 import 'package:flutter/material.dart';
 import '../modelo/plantilla_ui.dart';
 
+/// Esquema para pantallas tipo DETALLE (vista y acciones).
+/// Depende de: PlantillaUI y submodelos.
+/// No debe: crear Scaffold ni ejecutar operaciones de negocio.
 class EsquemaDetalle {
+  /// Construye una PlantillaUI con encabezado y pie de procesamiento.
+  /// Depende de: EncabezadoUI, ContenidoUI, PieUI.
+  /// No debe: persistir cambios ni gestionar navegación.
   static PlantillaUI construir({
     required Widget titulo,
     List<Widget> accionesEncabezado = const [],

@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 
 import '../encabezado_widget.dart';
-import '../secciones/encabezado_menu.dart';
-import '../secciones/encabezado_titulo.dart';
-import '../secciones/encabezado_acciones.dart';
+import '../slots/encabezado_acciones.dart';
+import '../slots/encabezado_menu.dart';
+import '../slots/encabezado_titulo.dart';
 
+/// Constructor utilitario para armar el encabezado con slots.
+/// Depende de: widgets/encabezado/slots/* y EncabezadoWidget.
+/// No debe: contener lógica de navegación ni estado de pantalla.
 class ConstructorEncabezado {
+  /// Texto principal del encabezado.
   final String titulo;
 
   /// Widgets que quieras mostrar a la derecha (pueden ser acciones o cualquier widget).
@@ -20,6 +24,9 @@ class ConstructorEncabezado {
     this.menuOverride,
   });
 
+  /// Construye un AppBar basado en los slots del encabezado.
+  /// Depende de: EncabezadoMenu, EncabezadoTitulo, EncabezadoAcciones.
+  /// No debe: instanciar Scaffold ni modificar estado global.
   PreferredSizeWidget construir(BuildContext context) {
     // Importante: para que el botón menú pueda llamar Scaffold.of(context)
     final Widget menu = menuOverride ??
@@ -29,7 +36,7 @@ class ConstructorEncabezado {
           ),
         );
 
-    return EncabezadoApp(
+    return EncabezadoWidget(
       menu: menu,
       titulo: EncabezadoTitulo(titulo: titulo),
       acciones: EncabezadoAcciones.construir(accionesWidgets),

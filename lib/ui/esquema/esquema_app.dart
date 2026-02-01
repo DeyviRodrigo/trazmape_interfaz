@@ -5,6 +5,9 @@ import '../secciones/seccion_encabezado.dart';
 import '../secciones/seccion_contenido.dart';
 import '../secciones/seccion_pie.dart';
 
+/// Scaffold base que ensambla encabezado, contenido y pie.
+/// Depende de: PlantillaUI y secciones (Seccion*Widget).
+/// No debe: decidir si la UI es data/formulario/detalle/informe.
 class EsquemaApp extends StatefulWidget {
   final PlantillaUI plantilla;
 
@@ -58,16 +61,16 @@ class _EsquemaAppState extends State<EsquemaApp> {
     final double bottomInset = media.padding.bottom;
 
     // ====== 2) Instanciar secciones desde la PlantillaUI ======
-    final encabezado = SeccionEncabezadoApp(
+    final encabezado = SeccionEncabezadoWidget(
       encabezado: widget.plantilla.encabezado,
-      drawer: widget.drawer,
+      drawerWidget: widget.drawer,
     );
 
-    final contenido = SeccionContenidoApp(
+    final contenido = SeccionContenidoWidget(
       contenido: widget.plantilla.contenido,
     );
 
-    final pie = SeccionPieApp(
+    final pie = SeccionPieWidget(
       pie: widget.plantilla.pie,
       barHeight: barHeight,
       bottomInset: bottomInset,

@@ -1,7 +1,13 @@
 import 'package:flutter/material.dart';
 import '../modelo/plantilla_ui.dart';
 
+/// Esquema para pantallas tipo DATA (tabla + acciones).
+/// Depende de: PlantillaUI y sus submodelos.
+/// No debe: crear Scaffold ni lógica de navegación.
 class EsquemaData {
+  /// Construye una PlantillaUI con encabezado completo, contenido y accesos directos.
+  /// Depende de: EncabezadoUI, ContenidoUI, PieUI.
+  /// No debe: mutar estado global ni consultar servicios.
   static PlantillaUI construir({
     required Widget menu,
     required Widget titulo,

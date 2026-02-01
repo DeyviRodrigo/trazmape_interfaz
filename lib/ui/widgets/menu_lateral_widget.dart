@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
-class MenuLateralApp extends StatelessWidget {
+/// Drawer del menú lateral con secciones fijas y listas estáticas.
+/// Depende de: Flutter Material (Drawer, ListView, ListTile).
+/// No debe: implementar navegación real ni leer configuración remota.
+class MenuLateralWidget extends StatelessWidget {
   final String appName;
   final String userName;
   final String userRole;
@@ -12,7 +15,7 @@ class MenuLateralApp extends StatelessWidget {
   // Selección opcional para resaltar ítems (futuro)
   final String? selectedItemId;
 
-  const MenuLateralApp({
+  const MenuLateralWidget({
     super.key,
     this.appName = 'TrazMAPE',
     this.userName = 'Carlos Ramirez',
@@ -22,6 +25,9 @@ class MenuLateralApp extends StatelessWidget {
     this.selectedItemId,
   });
 
+  /// Construye el Drawer con las 5 secciones requeridas.
+  /// Depende de: Drawer, SafeArea, ListView.
+  /// No debe: mutar estado global de navegación.
   @override
   Widget build(BuildContext context) {
     return Drawer(

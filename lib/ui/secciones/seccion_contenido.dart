@@ -1,30 +1,23 @@
 import 'package:flutter/material.dart';
-import '../esquemas/modelo/plantilla_ui.dart';
 
-class SeccionContenidoApp {
+import '../esquemas/modelo/plantilla_ui.dart';
+import '../widgets/contenido_widget.dart';
+
+/// Sección que traduce ContenidoUI al body principal.
+/// Depende de: ContenidoUI y ContenidoWidget.
+/// No debe: crear Scaffold ni manejar navegación.
+class SeccionContenidoWidget {
+  /// Modelo de contenido de la PlantillaUI.
   final ContenidoUI contenido;
 
-  const SeccionContenidoApp({
+  const SeccionContenidoWidget({
     required this.contenido,
   });
 
+  /// Construye el body usando el ContenidoWidget.
+  /// Depende de: ContenidoWidget.
+  /// No debe: alterar los widgets entregados por la PlantillaUI.
   Widget body(BuildContext context) {
-    return SafeArea(
-      bottom: false,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          Column(
-            children: [
-              if (contenido.accionesSuperiores != null)
-                contenido.accionesSuperiores!,
-              Expanded(child: contenido.principal),
-            ],
-          ),
-          if (contenido.accionesFlotantes != null)
-            contenido.accionesFlotantes!,
-        ],
-      ),
-    );
+    return ContenidoWidget(contenido: contenido);
   }
 }

@@ -1,10 +1,16 @@
 import 'package:flutter/material.dart';
 
-/// PlantillaUI: describe QUÉ VA en el Encabezado / Contenido / Pie.
-/// No sabe de módulos. Solo define la “estructura”.
+/// Modelo base que describe qué va en Encabezado / Contenido / Pie.
+/// Depende de: Flutter widgets para construir la UI.
+/// No debe: conocer módulos, rutas ni lógica de negocio.
 class PlantillaUI {
+  /// Modelo del encabezado.
   final EncabezadoUI encabezado;
+
+  /// Modelo del contenido.
   final ContenidoUI contenido;
+
+  /// Modelo del pie.
   final PieUI pie;
 
   const PlantillaUI({
@@ -14,7 +20,9 @@ class PlantillaUI {
   });
 }
 
-/// Encabezado en 3 piezas: menú / título / acciones
+/// Encabezado en 3 piezas: menú / título / acciones.
+/// Depende de: Flutter widgets y slots del encabezado.
+/// No debe: manejar navegación ni lógica de permisos.
 class EncabezadoUI {
   final Widget? menu;
   final Widget titulo;
@@ -27,11 +35,13 @@ class EncabezadoUI {
   });
 }
 
-/// Contenido en 3 subzonas: acciones superiores / contenido principal / acciones flotantes
+/// Contenido en 3 subzonas: acciones superiores / principal / flotantes.
+/// Depende de: Flutter widgets proporcionados por cada vista.
+/// No debe: modificar el layout global ni conocer Scaffold.
 class ContenidoUI {
-  final Widget? accionesSuperiores;   // buscar, filtros, etc.
-  final Widget principal;             // tabla, formulario, dashboard, etc.
-  final Widget? accionesFlotantes;    // FAB, speed-dial, etc.
+  final Widget? accionesSuperiores; // buscar, filtros, etc.
+  final Widget principal; // tabla, formulario, dashboard, etc.
+  final Widget? accionesFlotantes; // FAB, speed-dial, etc.
 
   const ContenidoUI({
     this.accionesSuperiores,
@@ -40,9 +50,9 @@ class ContenidoUI {
   });
 }
 
-/// Pie siempre son botones, pero de dos “familias”:
-/// - accesosDirectos (navegación)
-/// - procesamiento (guardar, deshacer, enviar, etc.)
+/// Pie con botones de accesos directos o procesamiento.
+/// Depende de: Flutter widgets entregados por la vista.
+/// No debe: decidir reglas de negocio ni navegación.
 class PieUI {
   final List<Widget> accesosDirectos;
   final List<Widget> procesamiento;

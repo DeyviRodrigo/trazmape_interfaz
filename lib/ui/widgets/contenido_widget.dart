@@ -1,41 +1,38 @@
 import 'package:flutter/material.dart';
 
-class ContenidoApp extends StatelessWidget {
-  final int selectedIndex;
+import '../esquemas/modelo/plantilla_ui.dart';
 
-  /// Separación del botón respecto al borde inferior del CONTENIDO (body).
-  final double fabBottomGap;
+/// Widget reutilizable para la sección CONTENIDO.
+/// Depende de: ContenidoUI (plantilla_ui.dart).
+/// No debe: decidir navegación ni lógica de negocio.
+class ContenidoWidget extends StatelessWidget {
+  /// Modelo de contenido que define las subzonas.
+  final ContenidoUI contenido;
 
-  const ContenidoApp({
+  const ContenidoWidget({
     super.key,
-    required this.selectedIndex,
-    this.fabBottomGap = 12,
+    required this.contenido,
   });
 
+  /// Construye el body con acciones superiores, contenido principal y flotantes.
+  /// Depende de: Flutter Material (SafeArea, Stack, Column).
+  /// No debe: modificar los widgets entregados por ContenidoUI.
   @override
   Widget build(BuildContext context) {
     return SafeArea(
-      bottom: false, // evita padding extra inferior (la barra inferior ya ocupa su espacio)
+      bottom: false,
       child: Stack(
         fit: StackFit.expand,
         children: [
-          Center(
-            child: Text('Contenido: $selectedIndex'),
+          Column(
+            children: [
+              if (contenido.accionesSuperiores != null)
+                contenido.accionesSuperiores!,
+              Expanded(child: contenido.principal),
+            ],
           ),
-          Align(
-            alignment: Alignment.bottomRight,
-            child: Padding(
-              padding: EdgeInsets.only(right: 16, bottom: fabBottomGap),
-              child: FloatingActionButton(
-                onPressed: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Botón + (prueba)')),
-                  );
-                },
-                child: const Icon(Icons.add),
-              ),
-            ),
-          ),
+          if (contenido.accionesFlotantes != null)
+            contenido.accionesFlotantes!,
         ],
       ),
     );

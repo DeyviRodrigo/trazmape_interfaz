@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
-class EncabezadoApp extends StatelessWidget implements PreferredSizeWidget {
+/// Encabezado base para la plantilla UI.
+/// Depende de: widgets/encabezado/slots/* para los widgets de menú/título/acciones.
+/// No debe: manejar navegación ni lógica de negocio.
+class EncabezadoWidget extends StatelessWidget implements PreferredSizeWidget {
   /// Sub-sección 1: Menú (izquierda)
   final Widget? menu;
 
@@ -10,13 +13,16 @@ class EncabezadoApp extends StatelessWidget implements PreferredSizeWidget {
   /// Sub-sección 3: Acciones (derecha)
   final List<Widget> acciones;
 
-  const EncabezadoApp({
+  const EncabezadoWidget({
     super.key,
     this.menu,
     required this.titulo,
     this.acciones = const [],
   });
 
+  /// Construye el AppBar conforme al EncabezadoUI.
+  /// Depende de: Flutter Material (AppBar).
+  /// No debe: crear Drawer ni acceder a datos externos.
   @override
   Widget build(BuildContext context) {
     return AppBar(
