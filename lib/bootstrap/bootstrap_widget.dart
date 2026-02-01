@@ -5,76 +5,73 @@ import 'vistas/ejemplo_detalle_widget.dart';
 import 'vistas/ejemplo_formulario_widget.dart';
 import 'vistas/ejemplo_informe_widget.dart';
 
-/// Navegador inicial que permite acceder a las vistas de ejemplo.
-/// Depende de: Navigator.push y las vistas ejemplo.
-/// No debe: construir PlantillaUI ni usar EsquemaApp directamente.
+/// Menú inicial para abrir vistas de ejemplo (DATA / FORMULARIO / DETALLE / INFORME).
 class BootstrapWidget extends StatelessWidget {
   const BootstrapWidget({super.key});
 
-  /// Construye el menú con las 4 opciones de ejemplo.
-  /// Depende de: Scaffold, ListView, ListTile.
-  /// No debe: manejar estado complejo de navegación.
+  void abrirPagina(BuildContext context, Widget pagina) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => pagina),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final items = <_BootstrapItemData>[
+      _BootstrapItemData(
+        title: 'Vista ejemplo DATA',
+        icon: Icons.table_chart_outlined,
+        page: const EjemploDataWidget(),
+      ),
+      _BootstrapItemData(
+        title: 'Vista ejemplo FORMULARIO',
+        icon: Icons.edit_note_outlined,
+        page: const EjemploFormularioWidget(),
+      ),
+      _BootstrapItemData(
+        title: 'Vista ejemplo DETALLE',
+        icon: Icons.info_outline,
+        page: const EjemploDetalleWidget(),
+      ),
+      _BootstrapItemData(
+        title: 'Vista ejemplo INFORME',
+        icon: Icons.insights_outlined,
+        page: const EjemploInformeWidget(),
+      ),
+    ];
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Bootstrap de ejemplos'),
       ),
-      body: ListView(
+      body: ListView.builder(
         padding: const EdgeInsets.all(16),
-        children: [
-          _BootstrapItem(
-            title: 'Vista ejemplo DATA',
-            icon: Icons.table_chart_outlined,
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => const EjemploDataWidget(),
-                ),
-              );
-            },
-          ),
-          _BootstrapItem(
-            title: 'Vista ejemplo FORMULARIO',
-            icon: Icons.edit_note_outlined,
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => const EjemploFormularioWidget(),
-                ),
-              );
-            },
-          ),
-          _BootstrapItem(
-            title: 'Vista ejemplo DETALLE',
-            icon: Icons.info_outline,
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => const EjemploDetalleWidget(),
-                ),
-              );
-            },
-          ),
-          _BootstrapItem(
-            title: 'Vista ejemplo INFORME',
-            icon: Icons.insights_outlined,
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => const EjemploInformeWidget(),
-                ),
-              );
-            },
-          ),
-        ],
+        itemCount: items.length,
+        itemBuilder: (_, i) {
+          final item = items[i];
+          return _BootstrapItem(
+            title: item.title,
+            icon: item.icon,
+            onTap: () => abrirPagina(context, item.page),
+          );
+        },
       ),
     );
   }
+}
+
+/// Datos internos del menú (evita repetir código).
+class _BootstrapItemData {
+  final String title;
+  final IconData icon;
+  final Widget page;
+
+  const _BootstrapItemData({
+    required this.title,
+    required this.icon,
+    required this.page,
+  });
 }
 
 class _BootstrapItem extends StatelessWidget {
