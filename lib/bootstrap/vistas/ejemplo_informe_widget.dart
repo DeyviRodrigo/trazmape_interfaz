@@ -71,16 +71,74 @@ class EjemploInformeWidget extends StatelessWidget {
 
   static List<Widget> _accesosDirectos() {
     return [
-      TextButton.icon(
-        onPressed: () {},
-        icon: const Icon(Icons.share_outlined),
-        label: const Text('Compartir'),
+      _AccesoDirectoAppSheet(
+        label: 'Personal',
+        icon: Icons.people_outline,
+        onTap: () {},
       ),
-      TextButton.icon(
-        onPressed: () {},
-        icon: const Icon(Icons.file_download_outlined),
-        label: const Text('Descargar'),
+      _AccesoDirectoAppSheet(
+        label: 'Seguridad',
+        icon: Icons.shield_outlined,
+        onTap: () {},
+      ),
+      _AccesoDirectoAppSheet(
+        label: 'Turnos',
+        icon: Icons.calendar_today_outlined,
+        onTap: () {},
+      ),
+      _AccesoDirectoAppSheet(
+        label: 'Reportes',
+        icon: Icons.receipt_long_outlined,
+        onTap: () {},
+      ),
+      _AccesoDirectoAppSheet(
+        label: 'Contacto',
+        icon: Icons.help_outline,
+        onTap: () {},
       ),
     ];
+  }
+}
+
+/// Botón de acceso directo estilo appSheet.
+/// Depende de: Flutter Material (InkWell, Icon, Text).
+/// No debe: ejecutar lógica de negocio.
+class _AccesoDirectoAppSheet extends StatelessWidget {
+  final String label;
+  final IconData icon;
+  final VoidCallback onTap;
+
+  const _AccesoDirectoAppSheet({
+    required this.label,
+    required this.icon,
+    required this.onTap,
+  });
+
+  /// Construye el botón para el pie de página.
+  /// Depende de: ThemeData para colores.
+  /// No debe: modificar estado global.
+  @override
+  Widget build(BuildContext context) {
+    final baseColor = Theme.of(context).iconTheme.color ?? Colors.white;
+    final color = baseColor.withValues(alpha: 0.85);
+
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, color: color, size: 22),
+            const SizedBox(height: 4),
+            Text(
+              label,
+              style: TextStyle(color: color, fontSize: 11),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

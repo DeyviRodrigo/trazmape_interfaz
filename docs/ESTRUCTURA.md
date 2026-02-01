@@ -28,6 +28,9 @@ lib/
 					- ui/widgets/encabezado/slots/encabezado_menu.dart (EncabezadoMenu)
 					- ui/widgets/encabezado/slots/encabezado_titulo.dart (EncabezadoTitulo)
 					- ui/widgets/menu_lateral_widget.dart (MenuLateralWidget)
+				- notas:
+					- acciones superiores con buscador estilo appSheet
+					- accesos directos inferiores con opciones appSheet (Personal/Seguridad/Turnos/Reportes/Contacto)
 
 			ejemplo_formulario_widget.dart
 				- clase EjemploFormularioWidget: muestra plantilla FORMULARIO de ejemplo
@@ -56,6 +59,8 @@ lib/
 					- ui/widgets/encabezado/slots/encabezado_menu.dart (EncabezadoMenu)
 					- ui/widgets/encabezado/slots/encabezado_titulo.dart (EncabezadoTitulo)
 					- ui/widgets/menu_lateral_widget.dart (MenuLateralWidget)
+				- notas:
+					- accesos directos inferiores con opciones appSheet (Personal/Seguridad/Turnos/Reportes/Contacto)
 
 	ui/
 		esquema/
