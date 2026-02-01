@@ -1,45 +1,47 @@
 import 'package:flutter/material.dart';
 
+import '../esquemas/modelo/plantilla_ui.dart';
 import '../secciones/seccion_encabezado.dart';
 import '../secciones/seccion_contenido.dart';
 import '../secciones/seccion_pie.dart';
 
 class EsquemaApp extends StatefulWidget {
-  final String title;
+  final PlantillaUI plantilla;
 
-  const EsquemaApp({super.key, required this.title});
+  /// El Drawer se pasa ya construido. El esquema NO debe conocer usuario/rol.
+  final Widget? drawer;
+
+  const EsquemaApp({
+    super.key,
+    required this.plantilla,
+    this.drawer,
+  });
 
   @override
   State<EsquemaApp> createState() => _EsquemaAppState();
 }
 
 class _EsquemaAppState extends State<EsquemaApp> {
-  int _selectedIndex = 0;
-  void _onItemTapped(int index) => setState(() => _selectedIndex = index);
-
   @override
   Widget build(BuildContext context) {
-    // ====== 1) Calcular tamaños (barHeight y bottomInset) ======
+    // ====== 1) Calcular tamaños globales para el pie ======
     final media = MediaQuery.of(context);
     final size = media.size;
 
     final bool isPortrait = size.height >= size.width;
     final double aspect = size.width == 0 ? 1 : (size.height / size.width);
 
-    // % solicitados
     const double portraitPercent = 0.05;
     const double landscapePercent = 0.10;
 
     final double targetByPercent =
     (isPortrait ? size.height * portraitPercent : size.height * landscapePercent);
 
-    // Rangos por orientación
     const double minPortrait = 58;
     const double maxPortrait = 76;
     const double minLandscape = 60;
     const double maxLandscape = 88;
 
-    // Ajuste extra por relación alto/largo
     double aspectBoost = 0;
     if (aspect < 0.70) {
       aspectBoost = 6;
@@ -55,27 +57,23 @@ class _EsquemaAppState extends State<EsquemaApp> {
 
     final double bottomInset = media.padding.bottom;
 
-    // ====== 2) Instanciar secciones (encabezado, contenido, pie) ======
+    // ====== 2) Instanciar secciones desde la PlantillaUI ======
     final encabezado = SeccionEncabezadoApp(
-      title: widget.title,
-      // Puedes cambiar estos datos luego, por ahora son de prueba.
-      userName: 'Carlos Ramirez',
-      userRole: 'Administrador de Campo',
+      encabezado: widget.plantilla.encabezado,
+      drawer: widget.drawer,
     );
 
     final contenido = SeccionContenidoApp(
-      selectedIndex: _selectedIndex,
-      fabBottomGap: 16,
+      contenido: widget.plantilla.contenido,
     );
 
     final pie = SeccionPieApp(
-      selectedIndex: _selectedIndex,
-      onTap: _onItemTapped,
+      pie: widget.plantilla.pie,
       barHeight: barHeight,
       bottomInset: bottomInset,
     );
 
-    // ====== 3) Ensamblar (Scaffold) ======
+    // ====== 3) Ensamblar Scaffold ======
     return Scaffold(
       appBar: encabezado.appBar(context),
       drawer: encabezado.drawer(context),

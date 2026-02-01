@@ -1,24 +1,30 @@
 import 'package:flutter/material.dart';
+import '../esquemas/modelo/plantilla_ui.dart';
 
-import '../widgets/contenido_app.dart';
-
-/// Sección Contenido:
-/// - Administra el body (ContenidoApp)
-/// - En el futuro, aquí se decidirá qué "pantalla" cargar:
-///   formulario X, informe Y, dashboard, etc.
 class SeccionContenidoApp {
-  final int selectedIndex;
-  final double fabBottomGap;
+  final ContenidoUI contenido;
 
   const SeccionContenidoApp({
-    required this.selectedIndex,
-    this.fabBottomGap = 12,
+    required this.contenido,
   });
 
   Widget body(BuildContext context) {
-    return ContenidoApp(
-      selectedIndex: selectedIndex,
-      fabBottomGap: fabBottomGap,
+    return SafeArea(
+      bottom: false,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Column(
+            children: [
+              if (contenido.accionesSuperiores != null)
+                contenido.accionesSuperiores!,
+              Expanded(child: contenido.principal),
+            ],
+          ),
+          if (contenido.accionesFlotantes != null)
+            contenido.accionesFlotantes!,
+        ],
+      ),
     );
   }
 }

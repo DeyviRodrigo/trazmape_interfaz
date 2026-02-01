@@ -1,30 +1,37 @@
 import 'package:flutter/material.dart';
+import '../esquemas/modelo/plantilla_ui.dart';
 
-import '../widgets/pie_app.dart';
-
-/// Sección Pie:
-/// - Administra el bottomNavigationBar (PieApp)
-/// - Recibe tamaños calculados desde el Esquema (barHeight + bottomInset)
-/// - Recibe selectedIndex y callback para cambios
 class SeccionPieApp {
-  final int selectedIndex;
-  final ValueChanged<int> onTap;
+  final PieUI pie;
   final double barHeight;
   final double bottomInset;
 
   const SeccionPieApp({
-    required this.selectedIndex,
-    required this.onTap,
+    required this.pie,
     required this.barHeight,
     required this.bottomInset,
   });
 
   Widget bar(BuildContext context) {
-    return PieApp(
-      selectedIndex: selectedIndex,
-      onTap: onTap,
-      barHeight: barHeight,
-      bottomInset: bottomInset,
+    // Regla: procesamiento gana (formulario/detalle)
+    final bool tieneProcesamiento = pie.procesamiento.isNotEmpty;
+    final bool tieneAccesos = pie.accesosDirectos.isNotEmpty;
+
+    if (!tieneProcesamiento && !tieneAccesos) {
+      return const SizedBox.shrink();
+    }
+
+    return BottomAppBar(
+      child: SizedBox(
+        height: barHeight + bottomInset,
+        child: Padding(
+          padding: EdgeInsets.only(bottom: bottomInset),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: tieneProcesamiento ? pie.procesamiento : pie.accesosDirectos,
+          ),
+        ),
+      ),
     );
   }
 }
