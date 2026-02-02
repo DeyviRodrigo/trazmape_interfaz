@@ -38,23 +38,19 @@ class AccionesSuperioresPersonasDataMol extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-      child: Column(
+      child: Row(
         children: [
-          CampoBusquedaAtom( // CampoBusquedaAtom (campo_busqueda_atom.dart)
-            controller: controllerBusqueda,
-            hint: 'Buscar por país, documento o nombres',
-            onChanged: onBusquedaChanged,
-            onSubmitted: onBusquedaSubmitted,
+          Expanded(
+            child: CampoBusquedaAtom( // CampoBusquedaAtom (campo_busqueda_atom.dart)
+              controller: controllerBusqueda,
+              hint: 'Buscar por país, documento o nombres',
+              onChanged: onBusquedaChanged,
+              onSubmitted: onBusquedaSubmitted,
+            ),
           ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: BotonFiltroAtom( // BotonFiltroAtom (boton_filtro_atom.dart)
-                  onPressed: onFiltrosPressed,
-                ),
-              ),
-            ],
+          const SizedBox(width: 12),
+          BotonFiltroAtom( // BotonFiltroAtom (boton_filtro_atom.dart)
+            onPressed: onFiltrosPressed,
           ),
         ],
       ),

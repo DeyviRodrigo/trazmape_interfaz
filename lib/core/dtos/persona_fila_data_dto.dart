@@ -51,17 +51,32 @@ class PersonaFilaDataDto {
   /// No debe: lanzar excepciones si hay nulos; usa valores vacíos.
   factory PersonaFilaDataDto.desdeMapa(Map<String, dynamic> data) {
     return PersonaFilaDataDto(
-      idPersona: _texto(data['id_persona']),
-      idPersonaDoc: _texto(data['id_persona_doc']),
-      pais: _texto(data['pais']),
-      tipoDocumento: _texto(data['tipo_documento']),
-      numDocumento: _texto(data['num_documento']),
-      nombres: _texto(data['nombres']),
-      apellidoPaterno: _texto(data['apellido_paterno']),
-      apellidoMaterno: _texto(data['apellido_materno']),
+      idPersona: _textoDesde(data, ['id_persona']),
+      idPersonaDoc: _textoDesde(data, ['id_persona_doc', 'id']),
+      pais: _textoDesde(data, ['pais', 'nombre_pais']),
+      tipoDocumento: _textoDesde(data, ['tipo_documento', 'codigo']),
+      numDocumento: _textoDesde(data, ['num_documento']),
+      nombres: _textoDesde(data, ['nombres']),
+      apellidoPaterno: _textoDesde(data, ['apellido_paterno']),
+      apellidoMaterno: _textoDesde(data, ['apellido_materno']),
       verificado: data['verificado'] == true,
       fechaVerificacion: _fechaDesde(data['fecha_verificacion']),
     );
+  }
+
+  /// Helper: obtiene texto desde llaves alternativas.
+  /// Depende de: Map<String, dynamic> con claves posibles.
+  /// No debe: aplicar reglas de negocio.
+  static String _textoDesde(
+    Map<String, dynamic> data,
+    List<String> llaves,
+  ) {
+    for (final llave in llaves) {
+      if (data.containsKey(llave)) {
+        return _texto(data[llave]);
+      }
+    }
+    return '';
   }
 
   /// Helper: normaliza texto desde dynamic.

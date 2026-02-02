@@ -17,18 +17,20 @@ returns table(
   fecha_verificacion timestamptz
 )
 language sql
+security definer
+set search_path = public
 as $$
   select
     p.id_persona,
     pd.id_persona_doc,
-    pa.nombre_pais,
-    di.codigo,
-    pd.num_documento,
-    p.nombres,
-    p.apellido_paterno,
-    p.apellido_materno,
-    pd.verificado,
-    pd.fecha_verificacion
+    pa.nombre_pais as pais,
+    di.codigo as tipo_documento,
+    pd.num_documento as num_documento,
+    p.nombres as nombres,
+    p.apellido_paterno as apellido_paterno,
+    p.apellido_materno as apellido_materno,
+    pd.verificado as verificado,
+    pd.fecha_verificacion as fecha_verificacion
   from personas p
   join paises pa on pa.id_pais = p.id_pais
   join persona_documentos pd on pd.id_persona = p.id_persona
