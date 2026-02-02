@@ -171,7 +171,7 @@ class _RegistroPersonasOrgState extends State<RegistroPersonasOrg> {
           'pais_aplica.is.null,pais_aplica.eq.$idPais',
         );
       } else {
-        consulta = consulta.is_('pais_aplica', null);
+        consulta = consulta.or('pais_aplica.is.null');
       }
       final respuesta = await consulta.order('nombre_documento');
       final lista = _extraerLista(respuesta);
@@ -555,11 +555,12 @@ class _RegistroPersonasOrgState extends State<RegistroPersonasOrg> {
           !_modoManual &&
           _idPersona != null &&
           _idPersona!.isNotEmpty) {
+        final String idPersona = _idPersona!;
         // TODO: Cuando se integre la API robusta, revisar completitud y bloqueo de edición.
         await cliente.from(_tablaPersonas).update({
           'fecha_nacimiento': _fechaNacimiento?.toIso8601String(),
           'genero': _generoSeleccionado,
-        }).eq('id_persona', _idPersona);
+        }).eq('id_persona', idPersona);
 
         _mostrarMensaje('Datos complementarios guardados');
         return;
@@ -598,21 +599,23 @@ class _RegistroPersonasOrgState extends State<RegistroPersonasOrg> {
           }
 
           if (_idPersona != null) {
+            final String idPersona = _idPersona!;
             await cliente.from(_tablaPersonas).update({
               'nombres': _nombresController.text.trim(),
               'apellido_paterno': _apellidoPaternoController.text.trim(),
               'apellido_materno': _apellidoMaternoController.text.trim(),
               'fecha_nacimiento': _fechaNacimiento?.toIso8601String(),
               'genero': _generoSeleccionado,
-            }).eq('id_persona', _idPersona);
+            }).eq('id_persona', idPersona);
           }
 
           if (_idPersonaDoc != null) {
+            final String idPersonaDoc = _idPersonaDoc!;
             await cliente.from(_tablaPersonaDocumentos).update({
               'verificado': false,
               'fuente_verificacion': 'MANUAL',
               'fecha_verificacion': ahora.toIso8601String(),
-            }).eq('id_persona_doc', _idPersonaDoc);
+            }).eq('id_persona_doc', idPersonaDoc);
           }
         } else {
           final dynamic personaCreada = await cliente
