@@ -5,7 +5,7 @@ import 'vistas/ejemplo_detalle_pag.dart';
 import 'vistas/ejemplo_formulario_pag.dart';
 import 'vistas/ejemplo_informe_pag.dart';
 
-/// Pag: menú inicial de vistas de ejemplo.
+/// Pagina: menú inicial de vistas de ejemplo.
 class BootstrapPag extends StatelessWidget {
   const BootstrapPag({super.key});
 

@@ -6,7 +6,7 @@ import '../../ui/widgets/encabezado/slots/encabezado_menu.dart';
 import '../../ui/widgets/encabezado/slots/encabezado_titulo.dart';
 import '../../ui/widgets/menu_lateral_widget.dart';
 
-/// Pag: ejemplo tipo DATA usando el esquema base.
+/// Pagina: ejemplo tipo DATA usando el esquema base.
 class EjemploDataPag extends StatelessWidget {
   const EjemploDataPag({super.key});
 

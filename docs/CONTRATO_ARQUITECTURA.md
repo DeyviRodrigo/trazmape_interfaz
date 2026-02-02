@@ -16,11 +16,11 @@ Construir una UI modular, escalable y personalizable, donde:
 
 ## 1) Vocabulario y naming (estricto)
 
-### 1.1 Pag (Pantalla navegable)
+### 1.1 Pag (pantalla navegable)
 - Archivo: `*_pag.dart`
 - Clase principal: `AlgoPag`
-- Regla: una Pag representa una pantalla del Navigator.
-- Prohibido: usar sufijo `Widget` en Pags.
+- Regla: una pagina representa una pantalla del Navigator.
+- Prohibido: usar sufijo `Widget` en paginas.
 
 ### 1.2 Carpetas base de UI
 - Base: `lib/paginas/`

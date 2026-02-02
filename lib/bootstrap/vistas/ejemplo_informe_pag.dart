@@ -6,7 +6,7 @@ import '../../ui/widgets/encabezado/slots/encabezado_menu.dart';
 import '../../ui/widgets/encabezado/slots/encabezado_titulo.dart';
 import '../../ui/widgets/menu_lateral_widget.dart';
 
-/// Pag: ejemplo tipo INFORME usando el esquema base.
+/// Pagina: ejemplo tipo INFORME usando el esquema base.
 class EjemploInformePag extends StatelessWidget {
   const EjemploInformePag({super.key});
 

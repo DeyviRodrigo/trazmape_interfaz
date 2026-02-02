@@ -4,7 +4,7 @@ import '../../ui/esquema/esquema_app.dart';
 import '../../ui/esquemas/tipos/esquema_detalle.dart';
 import '../../ui/widgets/encabezado/slots/encabezado_titulo.dart';
 
-/// Pag: ejemplo tipo DETALLE usando el esquema base.
+/// Pagina: ejemplo tipo DETALLE usando el esquema base.
 class EjemploDetallePag extends StatelessWidget {
   const EjemploDetallePag({super.key});
 
