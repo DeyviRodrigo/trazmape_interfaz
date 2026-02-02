@@ -24,13 +24,19 @@ class RegistroPersonasOrg extends StatefulWidget {
 class _RegistroPersonasOrgState extends State<RegistroPersonasOrg> {
   static const String _tablaPersonas = 'personas';
   static const String _tablaPersonaDocumentos = 'persona_documentos';
+  static const Map<String, String> _generoCodigoPorLabel = {
+    'Masculino': 'M',
+    'Femenino': 'F',
+    'Otro': 'X',
+    'No especifica': 'NO_ESPECIFICA',
+  };
   final List<String> _paises = [];
   final List<String> _tiposDocumento = [];
   final Map<String, String> _paisIdPorNombre = {};
   final Map<String, String> _paisIsoPorNombre = {};
   final Map<String, String> _documentoIdPorEtiqueta = {};
   List<Map<String, dynamic>> _formatosDocumento = [];
-  final List<String> _generos = ['Masculino', 'Femenino', 'Otro'];
+  final List<String> _generos = _generoCodigoPorLabel.keys.toList();
 
   final TextEditingController _numeroDocumentoController =
       TextEditingController();
@@ -495,7 +501,8 @@ class _RegistroPersonasOrgState extends State<RegistroPersonasOrg> {
           '${personaMap['apellido_paterno'] ?? ''}'.trim();
       _apellidoMaternoController.text =
           '${personaMap['apellido_materno'] ?? ''}'.trim();
-      _generoSeleccionado = personaMap['genero'] as String?;
+      _generoSeleccionado =
+          _labelGeneroDesdeCodigo(personaMap['genero'] as String?);
       _fechaNacimiento = _parseFecha(personaMap['fecha_nacimiento']);
       _fechaNacimientoController.text =
           _fechaNacimiento != null ? _formatearFecha(_fechaNacimiento!) : '';
@@ -582,7 +589,8 @@ class _RegistroPersonasOrgState extends State<RegistroPersonasOrg> {
               '${persona['apellido_paterno'] ?? ''}'.trim();
           _apellidoMaternoController.text =
               '${persona['apellido_materno'] ?? ''}'.trim();
-          _generoSeleccionado = persona['genero'] as String?;
+          _generoSeleccionado =
+              _labelGeneroDesdeCodigo(persona['genero'] as String?);
           _fechaNacimiento = _parseFecha(persona['fecha_nacimiento']);
           _fechaNacimientoController.text =
               _fechaNacimiento != null ? _formatearFecha(_fechaNacimiento!) : '';
@@ -712,6 +720,22 @@ class _RegistroPersonasOrgState extends State<RegistroPersonasOrg> {
     return _documentoIdPorEtiqueta[_tipoDocumentoSeleccionado ?? ''];
   }
 
+  /// Convierte código de género a label usando _generoCodigoPorLabel; no consulta BD.
+  String? _labelGeneroDesdeCodigo(String? codigo) {
+    if (codigo == null || codigo.isEmpty) {
+      return null;
+    }
+    if (_generoCodigoPorLabel.containsKey(codigo)) {
+      return codigo;
+    }
+    for (final entry in _generoCodigoPorLabel.entries) {
+      if (entry.value == codigo) {
+        return entry.key;
+      }
+    }
+    return null;
+  }
+
   Future<void> _guardar() async {
     if (!_puedeGuardar()) {
       _mostrarMensaje('Completa los campos obligatorios.');
@@ -725,6 +749,8 @@ class _RegistroPersonasOrgState extends State<RegistroPersonasOrg> {
 
     try {
       final cliente = Supabase.instance.client;
+      final String? codigoGenero =
+          _generoCodigoPorLabel[_generoSeleccionado ?? ''];
       if (_dniValidado &&
           !_modoManual &&
           _idPersona != null &&
@@ -733,7 +759,7 @@ class _RegistroPersonasOrgState extends State<RegistroPersonasOrg> {
         // TODO: Cuando se integre la API robusta, revisar completitud y bloqueo de edición.
         await cliente.from(_tablaPersonas).update({
           'fecha_nacimiento': _fechaNacimiento?.toIso8601String(),
-          'genero': _generoSeleccionado,
+          'genero': codigoGenero,
         }).eq('id_persona', idPersona);
 
         _mostrarMensaje('Datos complementarios guardados');
@@ -750,7 +776,7 @@ class _RegistroPersonasOrgState extends State<RegistroPersonasOrg> {
         // TODO: Cuando se integre la API robusta, revisar completitud y bloqueo de edición.
         await cliente.from(_tablaPersonas).update({
           'fecha_nacimiento': _fechaNacimiento?.toIso8601String(),
-          'genero': _generoSeleccionado,
+          'genero': codigoGenero,
         }).eq('id_persona', idPersonaFinal);
 
         _mostrarMensaje('Datos complementarios guardados');
@@ -796,7 +822,7 @@ class _RegistroPersonasOrgState extends State<RegistroPersonasOrg> {
               'apellido_paterno': _apellidoPaternoController.text.trim(),
               'apellido_materno': _apellidoMaternoController.text.trim(),
               'fecha_nacimiento': _fechaNacimiento?.toIso8601String(),
-              'genero': _generoSeleccionado,
+              'genero': codigoGenero,
             }).eq('id_persona', idPersona);
           }
 
@@ -816,7 +842,7 @@ class _RegistroPersonasOrgState extends State<RegistroPersonasOrg> {
                 'apellido_paterno': _apellidoPaternoController.text.trim(),
                 'apellido_materno': _apellidoMaternoController.text.trim(),
                 'fecha_nacimiento': _fechaNacimiento?.toIso8601String(),
-                'genero': _generoSeleccionado,
+                'genero': codigoGenero,
               })
               .select('id_persona')
               .single();

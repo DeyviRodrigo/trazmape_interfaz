@@ -237,6 +237,7 @@ lib/
 				- _validarDocumento(): valida documento y consume RPC
 				- _cargarDatosPersonaDesdeDb(): carga datos desde persona_documentos
 				- _obtenerIdPersonaPorDocumento(): obtiene id_persona por documento
+				- _labelGeneroDesdeCodigo(): convierte código de género en label para UI
 				- _guardar(): guarda datos editables según modo
 				- depende de:
 					- paginas/moleculas/seccion_doc_identidad_mol.dart (SeccionDocIdentidadMol)
