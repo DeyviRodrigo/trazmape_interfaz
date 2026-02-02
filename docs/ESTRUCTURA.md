@@ -30,10 +30,10 @@ lib/
 
 	bootstrap/
 		bootstrap_widget.dart
-			- clase BootstrapWidget: menú de navegación a vistas ejemplo
-			- build(): arma listado de opciones
+			- clase BootstrapWidget: redirige al formulario Registro de personas
+			- build(): renderiza RegistroPersonasPag como vista inicial
 			- depende de:
-				- bootstrap/vistas/ejemplo_*_widget.dart
+				- paginas/formularios/registro_personas_pag.dart (RegistroPersonasPag)
 	
 		vistas/
 			ejemplo_data_widget.dart

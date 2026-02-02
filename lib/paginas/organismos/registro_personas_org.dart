@@ -20,6 +20,7 @@ class RegistroPersonasOrg extends StatefulWidget {
 }
 
 class _RegistroPersonasOrgState extends State<RegistroPersonasOrg> {
+  static const String _tablaPersonas = 'personas';
   final List<String> _paises = ['Perú'];
   final List<String> _tiposDocumento = ['DNI', 'CE'];
   final List<String> _generos = ['Masculino', 'Femenino', 'Otro'];
@@ -44,6 +45,7 @@ class _RegistroPersonasOrgState extends State<RegistroPersonasOrg> {
   bool _mostrarInfoPersonal = false;
   bool _modoManual = false;
   bool _validando = false;
+  bool _dniValidado = false;
 
   BannerVerificacionEstado? _estadoBanner;
   String? _mensajeBanner;
@@ -108,6 +110,7 @@ class _RegistroPersonasOrgState extends State<RegistroPersonasOrg> {
       _mensajeBanner = 'Validando documento...';
       _mostrarInfoPersonal = false;
       _modoManual = false;
+      _dniValidado = false;
     });
 
     try {
@@ -121,6 +124,7 @@ class _RegistroPersonasOrgState extends State<RegistroPersonasOrg> {
         _validando = false;
         _mostrarInfoPersonal = true;
         _modoManual = false;
+        _dniValidado = true;
         _aplicarRespuesta(respuesta);
       });
     } catch (error) {
@@ -129,6 +133,7 @@ class _RegistroPersonasOrgState extends State<RegistroPersonasOrg> {
         _estadoBanner = BannerVerificacionEstado.error;
         _mensajeBanner = 'No se pudo validar el documento.';
         _mostrarInfoPersonal = false;
+        _dniValidado = false;
       });
     }
   }
@@ -137,6 +142,7 @@ class _RegistroPersonasOrgState extends State<RegistroPersonasOrg> {
     _actualizarEstado(() {
       _modoManual = true;
       _mostrarInfoPersonal = true;
+      _dniValidado = false;
       _estadoBanner = null;
       _mensajeBanner = null;
       _fechaVerificacionOk = null;
@@ -179,6 +185,16 @@ class _RegistroPersonasOrgState extends State<RegistroPersonasOrg> {
     }
   }
 
+  bool _esSoloFechaGeneroEditable() {
+    // TODO: Revisar API de verificación para determinar si los datos son completos.
+    // Si la API entrega datos completos verificados, ningún campo debe ser editable.
+    // Si la API es incompleta, permitir editar solo campos no verificados (por ahora
+    // cumpleaños y género).
+    return _dniValidado && !_modoManual;
+  }
+
+  bool _esEditableCompleto() => _modoManual;
+
   DateTime? _parseFecha(dynamic valor) {
     if (valor == null) {
       return null;
@@ -216,17 +232,56 @@ class _RegistroPersonasOrgState extends State<RegistroPersonasOrg> {
   }
 
   void _cancelar() {
-    Navigator.of(context).maybePop();
+    _actualizarEstado(_limpiarFormulario);
   }
 
-  void _guardar() {
+  Future<void> _guardar() async {
     if (!_puedeGuardar()) {
       _mostrarMensaje('Completa los campos obligatorios.');
       return;
     }
 
-    // TODO: Implementar guardado final a tablas propias.
-    _mostrarMensaje('Guardado pendiente de implementación.');
+    try {
+      final cliente = Supabase.instance.client;
+      await cliente.from(_tablaPersonas).insert({
+        'pais': _paisSeleccionado,
+        'tipo_documento': _tipoDocumentoSeleccionado,
+        'numero_documento': _numeroDocumentoController.text.trim(),
+        'nombres': _nombresController.text.trim(),
+        'apellido_paterno': _apellidoPaternoController.text.trim(),
+        'apellido_materno': _apellidoMaternoController.text.trim(),
+        'fecha_nacimiento': _fechaNacimiento?.toIso8601String(),
+        'genero': _generoSeleccionado,
+        'codigo_verificacion': _codigoVerificacionController.text.trim(),
+        'verificado': _fechaVerificacionOk != null,
+        'ultima_verificacion_ok': _fechaVerificacionOk?.toIso8601String(),
+      });
+
+      _mostrarMensaje('Registro guardado. Puedes ingresar uno nuevo.');
+      _actualizarEstado(_limpiarFormulario);
+    } catch (error) {
+      _mostrarMensaje('No se pudo guardar el registro.');
+    }
+  }
+
+  void _limpiarFormulario() {
+    _numeroDocumentoController.clear();
+    _nombresController.clear();
+    _apellidoPaternoController.clear();
+    _apellidoMaternoController.clear();
+    _fechaNacimientoController.clear();
+    _codigoVerificacionController.clear();
+    _generoSeleccionado = null;
+    _fechaNacimiento = null;
+    _mostrarInfoPersonal = false;
+    _modoManual = false;
+    _validando = false;
+    _dniValidado = false;
+    _estadoBanner = null;
+    _mensajeBanner = null;
+    _fechaVerificacionOk = null;
+    _paisSeleccionado = _paises.first;
+    _tipoDocumentoSeleccionado = _tiposDocumento.first;
   }
 
   void _mostrarMensaje(String mensaje) {
@@ -237,6 +292,9 @@ class _RegistroPersonasOrgState extends State<RegistroPersonasOrg> {
 
   @override
   Widget build(BuildContext context) {
+    final bool editableCompleto = _esEditableCompleto();
+    final bool soloFechaGenero = _esSoloFechaGeneroEditable();
+
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       child: Column(
@@ -274,7 +332,12 @@ class _RegistroPersonasOrgState extends State<RegistroPersonasOrg> {
               generos: _generos,
               generoSeleccionado: _generoSeleccionado,
               fechaNacimiento: _fechaNacimiento,
-              readOnly: !_modoManual,
+              readOnlyNombres: !(editableCompleto),
+              readOnlyApellidoPaterno: !(editableCompleto),
+              readOnlyApellidoMaterno: !(editableCompleto),
+              readOnlyFechaNacimiento: !(editableCompleto || soloFechaGenero),
+              readOnlyGenero: !(editableCompleto || soloFechaGenero),
+              readOnlyCodigoVerificacion: !(editableCompleto),
               onNombresChanged: (_) => _actualizarEstado(() {}),
               onApellidoPaternoChanged: (_) => _actualizarEstado(() {}),
               onApellidoMaternoChanged: (_) => _actualizarEstado(() {}),

@@ -16,7 +16,12 @@ class SeccionInfoPersonalMol extends StatelessWidget {
   final List<String> generos;
   final String? generoSeleccionado;
   final DateTime? fechaNacimiento;
-  final bool readOnly;
+  final bool readOnlyNombres;
+  final bool readOnlyApellidoPaterno;
+  final bool readOnlyApellidoMaterno;
+  final bool readOnlyFechaNacimiento;
+  final bool readOnlyGenero;
+  final bool readOnlyCodigoVerificacion;
   final ValueChanged<String> onNombresChanged;
   final ValueChanged<String> onApellidoPaternoChanged;
   final ValueChanged<String> onApellidoMaternoChanged;
@@ -34,7 +39,12 @@ class SeccionInfoPersonalMol extends StatelessWidget {
     required this.generos,
     required this.generoSeleccionado,
     required this.fechaNacimiento,
-    required this.readOnly,
+    required this.readOnlyNombres,
+    required this.readOnlyApellidoPaterno,
+    required this.readOnlyApellidoMaterno,
+    required this.readOnlyFechaNacimiento,
+    required this.readOnlyGenero,
+    required this.readOnlyCodigoVerificacion,
     required this.onNombresChanged,
     required this.onApellidoPaternoChanged,
     required this.onApellidoMaternoChanged,
@@ -53,21 +63,21 @@ class SeccionInfoPersonalMol extends StatelessWidget {
           CampoTextoAtom( // CampoTextoAtom (campo_texto_atom.dart)
             etiqueta: 'Nombres',
             controller: nombresController,
-            readOnly: readOnly,
+            readOnly: readOnlyNombres,
             onChanged: onNombresChanged,
           ),
           const SizedBox(height: 16),
           CampoTextoAtom( // CampoTextoAtom (campo_texto_atom.dart)
             etiqueta: 'Apellido paterno',
             controller: apellidoPaternoController,
-            readOnly: readOnly,
+            readOnly: readOnlyApellidoPaterno,
             onChanged: onApellidoPaternoChanged,
           ),
           const SizedBox(height: 16),
           CampoTextoAtom( // CampoTextoAtom (campo_texto_atom.dart)
             etiqueta: 'Apellido materno',
             controller: apellidoMaternoController,
-            readOnly: readOnly,
+            readOnly: readOnlyApellidoMaterno,
             onChanged: onApellidoMaternoChanged,
           ),
           const SizedBox(height: 16),
@@ -75,7 +85,7 @@ class SeccionInfoPersonalMol extends StatelessWidget {
             etiqueta: 'Fecha de nacimiento',
             controller: fechaNacimientoController,
             valor: fechaNacimiento,
-            readOnly: readOnly,
+            readOnly: readOnlyFechaNacimiento,
             onChanged: onFechaChanged,
           ),
           const SizedBox(height: 16),
@@ -83,13 +93,13 @@ class SeccionInfoPersonalMol extends StatelessWidget {
             etiqueta: 'Género',
             opciones: generos,
             valor: generoSeleccionado,
-            onChanged: readOnly ? null : onGeneroChanged,
+            onChanged: readOnlyGenero ? null : onGeneroChanged,
           ),
           const SizedBox(height: 16),
           CampoTextoAtom( // CampoTextoAtom (campo_texto_atom.dart)
             etiqueta: 'Código de verificación',
             controller: codigoVerificacionController,
-            readOnly: readOnly,
+            readOnly: readOnlyCodigoVerificacion,
             keyboardType: TextInputType.number,
             onChanged: onCodigoVerificacionChanged,
           ),
