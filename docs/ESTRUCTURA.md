@@ -9,7 +9,7 @@ lib/
 		- función main(): inicia la app con BootstrapWidget
 		- clase MyApp: configura MaterialApp, tema y pantalla inicial
 		- depende de:
-			- bootstrap/bootstrap_widget.dart (BootstrapWidget)
+			- bootstrap/bootstrap_page.dart (BootstrapWidget)
 			- core/config/env_loader.dart (EnvLoader)
 			- core/config/supabase_init.dart (SupabaseInit)
 
@@ -27,13 +27,26 @@ lib/
 				- depende de:
 					- core/config/env_keys.dart (EnvKeys)
 					- supabase_flutter (Supabase.initialize)
+		dtos/
+			persona_fila_data_dto.dart
+				- clase PersonaFilaDataDto: DTO para filas de personas
+				- factory PersonaFilaDataDto.desdeMapa(): mapea datos desde RPC
+				- depende de:
+					- datos Map<String, dynamic> de Supabase
+		servicios/
+			personas_data_srv.dart
+				- clase PersonasDataSrv: servicio de listado DATA personas
+				- listar(): consulta RPC personas_data_listar
+				- depende de:
+					- core/dtos/persona_fila_data_dto.dart (PersonaFilaDataDto)
+					- supabase_flutter (Supabase.instance.client.rpc)
 
 	bootstrap/
-		bootstrap_widget.dart
-			- clase BootstrapWidget: redirige al formulario Registro de personas
-			- build(): renderiza RegistroPersonasPag como vista inicial
+		bootstrap_page.dart
+			- clase BootstrapWidget: redirige a DATA personas
+			- build(): renderiza PersonasDataPag como vista inicial
 			- depende de:
-				- paginas/formularios/registro_personas_pag.dart (RegistroPersonasPag)
+				- paginas/data/personas/personas_data_pag.dart (PersonasDataPag)
 	
 		vistas/
 			ejemplo_data_widget.dart
@@ -216,6 +229,48 @@ lib/
 					- (futuro) navegación a pantallas por PlantillaUI
 
 	paginas/
+		data/
+			personas/
+				personas_data_pag.dart
+					- clase PersonasDataPag: pantalla DATA de personas
+					- build(): arma PlantillaUI con EsquemaData y PersonasDataOrg
+					- depende de:
+						- ui/esquema/esquema_app.dart (EsquemaApp)
+						- ui/esquemas/tipos/esquema_data.dart (EsquemaData)
+						- ui/widgets/encabezado/slots/encabezado_menu.dart (EncabezadoMenu)
+						- ui/widgets/encabezado/slots/encabezado_titulo.dart (EncabezadoTitulo)
+						- ui/widgets/menu_lateral_widget.dart (MenuLateralWidget)
+						- paginas/data/personas/organismos/personas_data_org.dart (PersonasDataOrg)
+				organismos/
+					personas_data_org.dart
+						- clase PersonasDataOrg: organismo de estado del listado
+						- clase PersonasDataOrgState: maneja carga, búsqueda y navegación
+						- accionesSuperiores(): arma buscador + filtros
+						- contenidoPrincipal(): muestra loading/error/tabla
+						- accionesFlotantes(): FAB de agregar
+						- depende de:
+							- core/servicios/personas_data_srv.dart (PersonasDataSrv)
+							- core/dtos/persona_fila_data_dto.dart (PersonaFilaDataDto)
+							- paginas/data/personas/moleculas/acciones_superiores_personas_data_mol.dart (AccionesSuperioresPersonasDataMol)
+							- paginas/data/personas/moleculas/tabla_personas_data_mol.dart (TablaPersonasDataMol)
+							- paginas/data/personas/moleculas/contenedor_fabs_mol.dart (ContenedorFabsMol)
+							- paginas/global/atomos/fab_agregar_atom.dart (FabAgregarAtom)
+							- paginas/formularios/registro_personas_pag.dart (RegistroPersonasPag)
+				moleculas/
+					acciones_superiores_personas_data_mol.dart
+						- clase AccionesSuperioresPersonasDataMol: buscador + filtro
+						- depende de:
+							- paginas/global/atomos/campo_busqueda_atom.dart (CampoBusquedaAtom)
+							- paginas/global/atomos/boton_filtro_atom.dart (BotonFiltroAtom)
+					tabla_personas_data_mol.dart
+						- clase TablaPersonasDataMol: tabla/lista de personas
+						- depende de:
+							- core/dtos/persona_fila_data_dto.dart (PersonaFilaDataDto)
+					contenedor_fabs_mol.dart
+						- clase ContenedorFabsMol: contenedor de FABs
+						- depende de:
+							- widgets FAB inyectados
+
 		formularios/
 			registro_personas_pag.dart
 				- clase RegistroPersonasPag: pantalla principal del formulario Registro de personas
@@ -288,6 +343,14 @@ lib/
 				- clase BotonSecundarioAtom: botón secundario
 			enlace_texto_atom.dart
 				- clase EnlaceTextoAtom: enlace de texto
+		global/
+			atomos/
+				campo_busqueda_atom.dart
+					- clase CampoBusquedaAtom: input de búsqueda reutilizable
+				boton_filtro_atom.dart
+					- clase BotonFiltroAtom: botón de filtros
+				fab_agregar_atom.dart
+					- clase FabAgregarAtom: FAB de agregar
 
 docs/
 	ESTADO_ACTUAL_APP.md
@@ -307,6 +370,9 @@ docs/
 		- constancia de lectura de documentación base
 
 supabase/
+	migrations/
+		20250310120000_personas_data_listar.sql
+			- migración SQL: crea RPC personas_data_listar
 	sql/
 		personas_manual_verificacion.sql
 			- script SQL: agrega campos de verificación manual en persona_documentos
