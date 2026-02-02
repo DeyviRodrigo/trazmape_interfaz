@@ -14,18 +14,18 @@ class EsquemaFormulario {
   }) {
     return PlantillaUI( // PlantillaUI (plantilla_ui.dart)
       encabezado: EncabezadoUI( // EncabezadoUI (plantilla_ui.dart)
-        menu: null,
+        menu: null, //No muestra, debe salir del formulario
         titulo: titulo,
         acciones: const [],
       ),
       contenido: ContenidoUI( // ContenidoUI (plantilla_ui.dart)
-        accionesSuperiores: accionesSuperiores,
+        accionesSuperiores: null, //No muestra, solo es formulario
         principal: contenidoPrincipal,
-        accionesFlotantes: accionesFlotantes,
+        accionesFlotantes: null, //No muestra, solo es formulario.
       ),
       pie: PieUI( // PieUI (plantilla_ui.dart)
-        accesosDirectos: const [],
-        procesamiento: accionesProcesamiento,
+        accesosDirectos: const [], //No muestra, solo procesamiento.
+        procesamiento: accionesProcesamiento, //Deshacer y guardar
       ),
     );
   }

@@ -96,3 +96,18 @@ Al finalizar cualquier modificación de código, Codex debe actualizar:
 Si algo no está claro o el cambio puede romper estructura:
 - NO improvisar.
 - Mantener el código como está y reportar el riesgo en la salida.
+
+---
+
+## 7) Naming y control por ESTRUCTURA.md (OBLIGATORIO)
+
+- Pages: siempre `*_page.dart` y clase `AlgoPage`. Prohibido “Widget” en Pages.
+- Componentes UI:
+  - `*_org.dart` -> `AlgoOrg`
+  - `*_mol.dart` -> `AlgoMol`
+  - `*_atom.dart` -> `AlgoAtom`
+
+Regla: `docs/ESTRUCTURA.md` es la fuente de verdad.
+- Codex no puede mover/renombrar/crear archivos o carpetas si no actualiza primero `docs/ESTRUCTURA.md`
+  y si el prompt no lo autoriza.
+- Cualquier cambio estructural debe reflejarse al final en `docs/ESTRUCTURA.md`.

@@ -17,16 +17,16 @@ class EsquemaInforme {
       encabezado: EncabezadoUI( // EncabezadoUI (plantilla_ui.dart)
         menu: menu,
         titulo: titulo,
-        acciones: accionesEncabezado,
+        acciones: accionesEncabezado, //Imprimir, descargar, actualizar
       ),
       contenido: ContenidoUI( // ContenidoUI (plantilla_ui.dart)
-        accionesSuperiores: accionesSuperiores,
+        accionesSuperiores: accionesSuperiores, //Filtros
         principal: contenidoPrincipal,
-        accionesFlotantes: null,
+        accionesFlotantes: null, //No cuenta
       ),
       pie: PieUI( // PieUI (plantilla_ui.dart)
         accesosDirectos: accesosDirectos,
-        procesamiento: const [],
+        procesamiento: const [], //No muestra, null
       ),
     );
   }

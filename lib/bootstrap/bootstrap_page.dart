@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import 'vistas/ejemplo_data_widget.dart';
-import 'vistas/ejemplo_detalle_widget.dart';
-import 'vistas/ejemplo_formulario_widget.dart';
-import 'vistas/ejemplo_informe_widget.dart';
+import 'vistas/ejemplo_data_page.dart';
+import 'vistas/ejemplo_detalle_page.dart';
+import 'vistas/ejemplo_formulario_page.dart';
+import 'vistas/ejemplo_informe_page.dart';
 
 /// Page: menú inicial de vistas de ejemplo.
 class BootstrapWidget extends StatelessWidget {

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'bootstrap/bootstrap_widget.dart';
+import 'bootstrap/bootstrap_page.dart';
 
 /// Entrada principal de la app.
 void main() => runApp(const MyApp());
@@ -20,7 +20,7 @@ class MyApp extends StatelessWidget {
         useMaterial3: true,
       ),
 
-      home: const BootstrapWidget(), // BootstrapWidget (bootstrap_widget.dart)
+      home: const BootstrapWidget(), // BootstrapWidget (bootstrap_page.dart)
     );
   }
 }

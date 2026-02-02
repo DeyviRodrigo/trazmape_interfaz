@@ -14,18 +14,18 @@ class EsquemaDetalle {
   }) {
     return PlantillaUI( // PlantillaUI (plantilla_ui.dart)
       encabezado: EncabezadoUI( // EncabezadoUI (plantilla_ui.dart)
-        menu: null,
+        menu: null, //No muestra
         titulo: titulo,
         acciones: accionesEncabezado,
       ),
       contenido: ContenidoUI( // ContenidoUI (plantilla_ui.dart)
         accionesSuperiores: accionesSuperiores,
         principal: contenidoPrincipal,
-        accionesFlotantes: null,
+        accionesFlotantes: null, //evaluar mostrarlo en un futuro, como en app de control de tiempos
       ),
       pie: PieUI( // PieUI (plantilla_ui.dart)
-        accesosDirectos: const [],
-        procesamiento: accionesProcesamiento,
+        accesosDirectos: const [], // No muestra
+        procesamiento: accionesProcesamiento, //Muestra Salir
       ),
     );
   }

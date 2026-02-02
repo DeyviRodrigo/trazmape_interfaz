@@ -27,7 +27,7 @@ class EsquemaData {
       ),
       pie: PieUI( // PieUI (plantilla_ui.dart)
         accesosDirectos: accesosDirectos,
-        procesamiento: const [],
+        procesamiento: const [], //No muestra (null)
       ),
     );
   }
