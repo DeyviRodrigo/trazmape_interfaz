@@ -1,3 +1,4 @@
+<!-- Documento: inventario del proyecto (versión actual). -->
 # ESTRUCTURA.md — Inventario del proyecto (versión actual)
 
 > Regla: este documento se actualiza en CADA cambio de código.
@@ -6,21 +7,21 @@
 
 lib/
 	main.dart
-		- función main(): inicia la app con BootstrapWidget
+		- función main(): inicia la app con BootstrapPag
 		- clase MyApp: configura MaterialApp, tema y pantalla inicial
 		- depende de:
-			- bootstrap/bootstrap_widget.dart (BootstrapWidget)
+			- bootstrap/bootstrap_pag.dart (BootstrapPag)
 
 	bootstrap/
-		bootstrap_widget.dart
-			- clase BootstrapWidget: menú de navegación a vistas ejemplo
+		bootstrap_pag.dart
+			- clase BootstrapPag: menú de navegación a vistas ejemplo
 			- build(): arma listado de opciones
 			- depende de:
-				- bootstrap/vistas/ejemplo_*_widget.dart
+				- bootstrap/vistas/ejemplo_*_pag.dart
 	
 		vistas/
-			ejemplo_data_widget.dart
-				- clase EjemploDataWidget: muestra plantilla DATA de ejemplo
+			ejemplo_data_pag.dart
+				- clase EjemploDataPag: muestra plantilla DATA de ejemplo
 				- build(): construye PlantillaUI con EsquemaData y EsquemaApp
 				- depende de:
 					- ui/esquemas/tipos/esquema_data.dart (EsquemaData)
@@ -32,8 +33,8 @@ lib/
 					- acciones superiores con buscador estilo appSheet
 					- accesos directos inferiores con opciones appSheet (Personal/Seguridad/Turnos/Reportes/Contacto)
 
-			ejemplo_formulario_widget.dart
-				- clase EjemploFormularioWidget: muestra plantilla FORMULARIO de ejemplo
+			ejemplo_formulario_pag.dart
+				- clase EjemploFormularioPag: muestra plantilla FORMULARIO de ejemplo
 				- build(): construye PlantillaUI con EsquemaFormulario y EsquemaApp
 				- depende de:
 					- ui/esquemas/tipos/esquema_formulario.dart (EsquemaFormulario)
@@ -41,8 +42,8 @@ lib/
 					- ui/widgets/encabezado/slots/encabezado_titulo.dart (EncabezadoTitulo)
 					- ui/widgets/menu_lateral_widget.dart (MenuLateralWidget)
 
-			ejemplo_detalle_widget.dart
-				- clase EjemploDetalleWidget: muestra plantilla DETALLE de ejemplo
+			ejemplo_detalle_pag.dart
+				- clase EjemploDetallePag: muestra plantilla DETALLE de ejemplo
 				- build(): construye PlantillaUI con EsquemaDetalle y EsquemaApp
 				- depende de:
 					- ui/esquemas/tipos/esquema_detalle.dart (EsquemaDetalle)
@@ -50,8 +51,8 @@ lib/
 					- ui/widgets/encabezado/slots/encabezado_titulo.dart (EncabezadoTitulo)
 					- ui/widgets/menu_lateral_widget.dart (MenuLateralWidget)
 
-			ejemplo_informe_widget.dart
-				- clase EjemploInformeWidget: muestra plantilla INFORME de ejemplo
+			ejemplo_informe_pag.dart
+				- clase EjemploInformePag: muestra plantilla INFORME de ejemplo
 				- build(): construye PlantillaUI con EsquemaInforme y EsquemaApp
 				- depende de:
 					- ui/esquemas/tipos/esquema_informe.dart (EsquemaInforme)
@@ -61,6 +62,17 @@ lib/
 					- ui/widgets/menu_lateral_widget.dart (MenuLateralWidget)
 				- notas:
 					- accesos directos inferiores con opciones appSheet (Personal/Seguridad/Turnos/Reportes/Contacto)
+
+	paginas/
+		organismos/
+			.gitkeep
+				- placeholder: carpeta base de organismos de UI
+		moleculas/
+			.gitkeep
+				- placeholder: carpeta base de moleculas de UI
+		atomos/
+			.gitkeep
+				- placeholder: carpeta base de atomos de UI
 
 	ui/
 		esquema/

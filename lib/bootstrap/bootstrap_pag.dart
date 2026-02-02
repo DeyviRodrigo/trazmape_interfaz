@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
-import 'vistas/ejemplo_data_page.dart';
-import 'vistas/ejemplo_detalle_page.dart';
-import 'vistas/ejemplo_formulario_page.dart';
-import 'vistas/ejemplo_informe_page.dart';
+import 'vistas/ejemplo_data_pag.dart';
+import 'vistas/ejemplo_detalle_pag.dart';
+import 'vistas/ejemplo_formulario_pag.dart';
+import 'vistas/ejemplo_informe_pag.dart';
 
-/// Page: menú inicial de vistas de ejemplo.
-class BootstrapWidget extends StatelessWidget {
-  const BootstrapWidget({super.key});
+/// Pag: menú inicial de vistas de ejemplo.
+class BootstrapPag extends StatelessWidget {
+  const BootstrapPag({super.key});
 
   void abrirPagina(BuildContext context, Widget pagina) {
     Navigator.push(
@@ -22,22 +22,22 @@ class BootstrapWidget extends StatelessWidget {
       _BootstrapItemData(
         title: 'Vista ejemplo DATA',
         icon: Icons.table_chart_outlined,
-        page: const EjemploDataWidget(), // EjemploDataWidget (ejemplo_data_widget.dart)
+        page: const EjemploDataPag(), // EjemploDataPag (ejemplo_data_pag.dart)
       ),
       _BootstrapItemData(
         title: 'Vista ejemplo FORMULARIO',
         icon: Icons.edit_note_outlined,
-        page: const EjemploFormularioWidget(), // EjemploFormularioWidget (ejemplo_formulario_widget.dart)
+        page: const EjemploFormularioPag(), // EjemploFormularioPag (ejemplo_formulario_pag.dart)
       ),
       _BootstrapItemData(
         title: 'Vista ejemplo DETALLE',
         icon: Icons.info_outline,
-        page: const EjemploDetalleWidget(), // EjemploDetalleWidget (ejemplo_detalle_widget.dart)
+        page: const EjemploDetallePag(), // EjemploDetallePag (ejemplo_detalle_pag.dart)
       ),
       _BootstrapItemData(
         title: 'Vista ejemplo INFORME',
         icon: Icons.insights_outlined,
-        page: const EjemploInformeWidget(), // EjemploInformeWidget (ejemplo_informe_widget.dart)
+        page: const EjemploInformePag(), // EjemploInformePag (ejemplo_informe_pag.dart)
       ),
     ];
 

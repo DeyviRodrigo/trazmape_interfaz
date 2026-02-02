@@ -1,3 +1,4 @@
+<!-- Documento: contrato de estructura UI (TrazMAPE). -->
 # CONTRATO_ARQUITECTURA.md — Contrato de estructura UI (TrazMAPE)
 
 Este documento define la estructura UI actual.  
@@ -15,13 +16,20 @@ Construir una UI modular, escalable y personalizable, donde:
 
 ## 1) Vocabulario y naming (estricto)
 
-### 1.1 Page (Pantalla navegable)
-- Archivo: `*_page.dart`
-- Clase principal: `AlgoPage`
-- Regla: una Page representa una pantalla del Navigator.
-- Prohibido: usar sufijo `Widget` en Pages.
+### 1.1 Pag (Pantalla navegable)
+- Archivo: `*_pag.dart`
+- Clase principal: `AlgoPag`
+- Regla: una Pag representa una pantalla del Navigator.
+- Prohibido: usar sufijo `Widget` en Pags.
 
-### 1.2 Componentes UI (por nivel)
+### 1.2 Carpetas base de UI
+- Base: `lib/paginas/`
+- Subcarpetas:
+    - `lib/paginas/organismos/`
+    - `lib/paginas/moleculas/`
+    - `lib/paginas/atomos/`
+
+### 1.3 Componentes UI (por nivel)
 Todos son Widgets de Flutter, pero el nombre indica el nivel:
 
 - Organismo:

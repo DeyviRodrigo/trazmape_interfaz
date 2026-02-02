@@ -6,9 +6,9 @@ import '../../ui/widgets/encabezado/slots/encabezado_menu.dart';
 import '../../ui/widgets/encabezado/slots/encabezado_titulo.dart';
 import '../../ui/widgets/menu_lateral_widget.dart';
 
-/// Page: ejemplo tipo INFORME usando el esquema base.
-class EjemploInformeWidget extends StatelessWidget {
-  const EjemploInformeWidget({super.key});
+/// Pag: ejemplo tipo INFORME usando el esquema base.
+class EjemploInformePag extends StatelessWidget {
+  const EjemploInformePag({super.key});
 
   @override
   Widget build(BuildContext context) {

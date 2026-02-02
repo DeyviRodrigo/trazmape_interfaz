@@ -4,9 +4,9 @@ import '../../ui/esquema/esquema_app.dart';
 import '../../ui/esquemas/tipos/esquema_detalle.dart';
 import '../../ui/widgets/encabezado/slots/encabezado_titulo.dart';
 
-/// Page: ejemplo tipo DETALLE usando el esquema base.
-class EjemploDetalleWidget extends StatelessWidget {
-  const EjemploDetalleWidget({super.key});
+/// Pag: ejemplo tipo DETALLE usando el esquema base.
+class EjemploDetallePag extends StatelessWidget {
+  const EjemploDetallePag({super.key});
 
   @override
   Widget build(BuildContext context) {

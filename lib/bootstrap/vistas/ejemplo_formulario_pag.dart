@@ -4,9 +4,9 @@ import '../../ui/esquema/esquema_app.dart';
 import '../../ui/esquemas/tipos/esquema_formulario.dart';
 import '../../ui/widgets/encabezado/slots/encabezado_titulo.dart';
 
-/// Page: ejemplo tipo FORMULARIO usando el esquema base.
-class EjemploFormularioWidget extends StatelessWidget {
-  const EjemploFormularioWidget({super.key});
+/// Pag: ejemplo tipo FORMULARIO usando el esquema base.
+class EjemploFormularioPag extends StatelessWidget {
+  const EjemploFormularioPag({super.key});
 
   @override
   Widget build(BuildContext context) {
