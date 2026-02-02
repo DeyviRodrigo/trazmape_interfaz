@@ -71,14 +71,19 @@ class _RegistroPersonasOrgState extends State<RegistroPersonasOrg> {
   }
 
   void _emitirBarraEstado() {
-    widget.onBarraEstadoChanged(
-      RegistroPersonasBarraEstado(
-        mostrar: _mostrarInfoPersonal,
-        habilitarGuardar: _puedeGuardar(),
-        onCancelar: _cancelar,
-        onGuardar: _guardar,
-      ),
-    );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      widget.onBarraEstadoChanged(
+        RegistroPersonasBarraEstado(
+          mostrar: _mostrarInfoPersonal,
+          habilitarGuardar: _puedeGuardar(),
+          onCancelar: _cancelar,
+          onGuardar: _guardar,
+        ),
+      );
+    });
   }
 
   bool _puedeGuardar() {
