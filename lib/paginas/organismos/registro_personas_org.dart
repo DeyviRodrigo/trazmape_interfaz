@@ -125,6 +125,10 @@ class _RegistroPersonasOrgState extends State<RegistroPersonasOrg> {
         params: {'p_dni': numero},
       );
 
+      if (!mounted) {
+        return;
+      }
+
       _actualizarEstado(() {
         _validando = false;
         _mostrarInfoPersonal = true;
@@ -133,6 +137,9 @@ class _RegistroPersonasOrgState extends State<RegistroPersonasOrg> {
         _aplicarRespuesta(respuesta);
       });
     } catch (error) {
+      if (!mounted) {
+        return;
+      }
       _actualizarEstado(() {
         _validando = false;
         _estadoBanner = BannerVerificacionEstado.error;
@@ -154,34 +161,71 @@ class _RegistroPersonasOrgState extends State<RegistroPersonasOrg> {
     });
   }
 
+  Map<String, dynamic>? _extraerMapa(dynamic respuesta) {
+    if (respuesta is Map<String, dynamic>) {
+      return respuesta;
+    }
+    if (respuesta is List && respuesta.isNotEmpty) {
+      final primer = respuesta.first;
+      if (primer is Map<String, dynamic>) {
+        return primer;
+      }
+    }
+    return null;
+  }
+
   void _aplicarRespuesta(dynamic respuesta) {
     _estadoBanner = null;
     _mensajeBanner = null;
     _fechaVerificacionOk = null;
 
-    if (respuesta is Map<String, dynamic>) {
-      final persona = respuesta['persona'];
-      if (persona is Map<String, dynamic>) {
-        _nombresController.text = '${persona['nombres'] ?? ''}'.trim();
-        _apellidoPaternoController.text =
-            '${persona['apellido_paterno'] ?? ''}'.trim();
-        _apellidoMaternoController.text =
-            '${persona['apellido_materno'] ?? ''}'.trim();
-        _generoSeleccionado = persona['genero'] as String?;
-        _fechaNacimiento = _parseFecha(persona['fecha_nacimiento']);
-        _fechaNacimientoController.text =
-            _fechaNacimiento != null ? _formatearFecha(_fechaNacimiento!) : '';
-      }
-
-      final documento = respuesta['documento'];
-      if (documento is Map<String, dynamic>) {
-        _codigoVerificacionController.text =
-            '${documento['codigo_verificacion'] ?? ''}'.trim();
-      }
-
-      final fechaVerificacionRaw = respuesta['ultima_verificacion_ok'];
-      _fechaVerificacionOk = _parseFecha(fechaVerificacionRaw);
+    final respuestaMap = _extraerMapa(respuesta);
+    if (respuestaMap == null) {
+      _estadoBanner = BannerVerificacionEstado.error;
+      _mensajeBanner = 'Respuesta inválida del servicio.';
+      _mostrarInfoPersonal = false;
+      _dniValidado = false;
+      return;
     }
+
+    final String? modo = respuestaMap['modo'] as String?;
+    final dynamic resultado =
+        modo == 'refresh' ? respuestaMap['resultado'] : null;
+    final Map<String, dynamic> fuente =
+        _extraerMapa(resultado) ?? respuestaMap;
+
+    final persona = fuente['persona'];
+    final bool tienePersona = persona is Map<String, dynamic>;
+    final documento = fuente['documento'];
+    final bool tieneDocumento = documento is Map<String, dynamic>;
+    debugPrint(
+      'RegistroPersonasOrg: modo=$modo, persona=$tienePersona, documento=$tieneDocumento',
+    );
+
+    if (tienePersona) {
+      final Map<String, dynamic> personaMap = persona;
+      _nombresController.text = '${personaMap['nombres'] ?? ''}'.trim();
+      _apellidoPaternoController.text =
+          '${personaMap['apellido_paterno'] ?? ''}'.trim();
+      _apellidoMaternoController.text =
+          '${personaMap['apellido_materno'] ?? ''}'.trim();
+      _generoSeleccionado = personaMap['genero'] as String?;
+      _fechaNacimiento = _parseFecha(personaMap['fecha_nacimiento']);
+      _fechaNacimientoController.text =
+          _fechaNacimiento != null ? _formatearFecha(_fechaNacimiento!) : '';
+    } else {
+      _estadoBanner = BannerVerificacionEstado.error;
+      _mensajeBanner = 'No se recibieron datos de persona.';
+    }
+
+    if (tieneDocumento) {
+      final Map<String, dynamic> documentoMap = documento;
+      _codigoVerificacionController.text =
+          '${documentoMap['cod_verificacion'] ?? ''}'.trim();
+    }
+
+    final fechaVerificacionRaw = fuente['ultima_verificacion_ok'];
+    _fechaVerificacionOk = _parseFecha(fechaVerificacionRaw);
 
     if (_fechaVerificacionOk != null) {
       _estadoBanner = BannerVerificacionEstado.verificado;
