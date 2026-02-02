@@ -175,10 +175,39 @@ class _RegistroPersonasOrgState extends State<RegistroPersonasOrg> {
       }
       final respuesta = await consulta.order('nombre_documento');
       final lista = _extraerLista(respuesta);
+      final String? idPaisActual = _paisIdPorNombre[_paisSeleccionado ?? ''];
+      final List<dynamic> documentosPais = [];
+      final List<dynamic> documentosGlobales = [];
+      for (final item in lista) {
+        if (item is Map<String, dynamic>) {
+          final String? paisAplica = item['pais_aplica']?.toString();
+          if (paisAplica != null && paisAplica.isNotEmpty) {
+            if (idPaisActual != null && paisAplica == idPaisActual) {
+              documentosPais.add(item);
+            }
+          } else {
+            documentosGlobales.add(item);
+          }
+        }
+      }
+      documentosPais.sort((a, b) {
+        final String nombreA = _etiquetaDocumento(a as Map<String, dynamic>);
+        final String nombreB = _etiquetaDocumento(b as Map<String, dynamic>);
+        return nombreA.compareTo(nombreB);
+      });
+      documentosGlobales.sort((a, b) {
+        final String nombreA = _etiquetaDocumento(a as Map<String, dynamic>);
+        final String nombreB = _etiquetaDocumento(b as Map<String, dynamic>);
+        return nombreA.compareTo(nombreB);
+      });
+      final List<dynamic> documentosOrdenados = [
+        ...documentosPais,
+        ...documentosGlobales,
+      ];
       _actualizarEstado(() {
         _tiposDocumento.clear();
         _documentoIdPorEtiqueta.clear();
-        _tiposDocumento.addAll(lista.map((item) {
+        _tiposDocumento.addAll(documentosOrdenados.map((item) {
           final Map<String, dynamic> documento = item;
           final String etiqueta = _etiquetaDocumento(documento);
           final String idDoc = '${documento['id_doc'] ?? ''}'.trim();
