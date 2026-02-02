@@ -10,6 +10,23 @@ lib/
 		- clase MyApp: configura MaterialApp, tema y pantalla inicial
 		- depende de:
 			- bootstrap/bootstrap_widget.dart (BootstrapWidget)
+			- core/config/env_loader.dart (EnvLoader)
+			- core/config/supabase_init.dart (SupabaseInit)
+
+	core/
+		config/
+			env_keys.dart
+				- clase EnvKeys: llaves de entorno requeridas
+			env_loader.dart
+				- clase EnvLoader: carga y valida variables .env
+				- depende de:
+					- core/config/env_keys.dart (EnvKeys)
+					- flutter_dotenv (dotenv)
+			supabase_init.dart
+				- clase SupabaseInit: inicializa Supabase
+				- depende de:
+					- core/config/env_keys.dart (EnvKeys)
+					- supabase_flutter (Supabase.initialize)
 
 	bootstrap/
 		bootstrap_widget.dart
@@ -197,6 +214,72 @@ lib/
 				- depende de:
 					- Drawer, ListView, ListTile, SafeArea
 					- (futuro) navegación a pantallas por PlantillaUI
+
+	paginas/
+		formularios/
+			registro_personas_pag.dart
+				- clase RegistroPersonasPag: pantalla principal del formulario Registro de personas
+				- build(): arma PlantillaUI con encabezado, contenido y pie
+				- depende de:
+					- ui/esquema/esquema_app.dart (EsquemaApp)
+					- ui/esquemas/modelo/plantilla_ui.dart (PlantillaUI, EncabezadoUI, ContenidoUI, PieUI)
+					- ui/widgets/encabezado/slots/encabezado_titulo.dart (EncabezadoTitulo)
+					- paginas/organismos/registro_personas_org.dart (RegistroPersonasOrg)
+					- paginas/moleculas/barra_acciones_pie_mol.dart (BarraAccionesPieMol)
+
+		organismos/
+			registro_personas_org.dart
+				- clase RegistroPersonasOrg: lógica y estado del formulario
+				- clase RegistroPersonasBarraEstado: estado de barra inferior
+				- depende de:
+					- paginas/moleculas/seccion_doc_identidad_mol.dart (SeccionDocIdentidadMol)
+					- paginas/moleculas/seccion_info_personal_mol.dart (SeccionInfoPersonalMol)
+					- paginas/moleculas/banner_verificacion_mol.dart (BannerVerificacionMol)
+					- supabase_flutter (Supabase.instance.client.rpc)
+
+		moleculas/
+			seccion_doc_identidad_mol.dart
+				- clase SeccionDocIdentidadMol: campos iniciales de documento + acciones
+				- depende de:
+					- paginas/atomos/tarjeta_seccion_atom.dart (TarjetaSeccionAtom)
+					- paginas/atomos/campo_seleccion_atom.dart (CampoSeleccionAtom)
+					- paginas/atomos/campo_texto_atom.dart (CampoTextoAtom)
+					- paginas/atomos/boton_primario_atom.dart (BotonPrimarioAtom)
+					- paginas/atomos/enlace_texto_atom.dart (EnlaceTextoAtom)
+
+			seccion_info_personal_mol.dart
+				- clase SeccionInfoPersonalMol: campos de información personal
+				- depende de:
+					- paginas/atomos/tarjeta_seccion_atom.dart (TarjetaSeccionAtom)
+					- paginas/atomos/campo_texto_atom.dart (CampoTextoAtom)
+					- paginas/atomos/campo_fecha_atom.dart (CampoFechaAtom)
+					- paginas/atomos/campo_seleccion_atom.dart (CampoSeleccionAtom)
+
+			banner_verificacion_mol.dart
+				- clase BannerVerificacionMol: banner de verificación
+				- enum BannerVerificacionEstado: estados del banner
+
+			barra_acciones_pie_mol.dart
+				- clase BarraAccionesPieMol: barra inferior con cancelar/guardar
+				- depende de:
+					- paginas/atomos/boton_primario_atom.dart (BotonPrimarioAtom)
+					- paginas/atomos/boton_secundario_atom.dart (BotonSecundarioAtom)
+
+		atomos/
+			tarjeta_seccion_atom.dart
+				- clase TarjetaSeccionAtom: contenedor con título e ícono
+			campo_texto_atom.dart
+				- clase CampoTextoAtom: input de texto estilizado
+			campo_seleccion_atom.dart
+				- clase CampoSeleccionAtom: selector desplegable
+			campo_fecha_atom.dart
+				- clase CampoFechaAtom: selector de fecha
+			boton_primario_atom.dart
+				- clase BotonPrimarioAtom: botón principal
+			boton_secundario_atom.dart
+				- clase BotonSecundarioAtom: botón secundario
+			enlace_texto_atom.dart
+				- clase EnlaceTextoAtom: enlace de texto
 
 docs/
 	ESTADO_ACTUAL_APP.md

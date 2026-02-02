@@ -1,0 +1,311 @@
+/// Archivo: organismo con lógica del formulario Registro de personas.
+import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../moleculas/banner_verificacion_mol.dart';
+import '../moleculas/seccion_doc_identidad_mol.dart';
+import '../moleculas/seccion_info_personal_mol.dart';
+
+/// Organismo: controla el flujo del formulario Registro de personas.
+class RegistroPersonasOrg extends StatefulWidget {
+  final ValueChanged<RegistroPersonasBarraEstado> onBarraEstadoChanged;
+
+  const RegistroPersonasOrg({
+    super.key,
+    required this.onBarraEstadoChanged,
+  });
+
+  @override
+  State<RegistroPersonasOrg> createState() => _RegistroPersonasOrgState();
+}
+
+class _RegistroPersonasOrgState extends State<RegistroPersonasOrg> {
+  final List<String> _paises = ['Perú'];
+  final List<String> _tiposDocumento = ['DNI', 'CE'];
+  final List<String> _generos = ['Masculino', 'Femenino', 'Otro'];
+
+  final TextEditingController _numeroDocumentoController =
+      TextEditingController();
+  final TextEditingController _nombresController = TextEditingController();
+  final TextEditingController _apellidoPaternoController =
+      TextEditingController();
+  final TextEditingController _apellidoMaternoController =
+      TextEditingController();
+  final TextEditingController _fechaNacimientoController =
+      TextEditingController();
+  final TextEditingController _codigoVerificacionController =
+      TextEditingController();
+
+  String? _paisSeleccionado;
+  String? _tipoDocumentoSeleccionado;
+  String? _generoSeleccionado;
+  DateTime? _fechaNacimiento;
+
+  bool _mostrarInfoPersonal = false;
+  bool _modoManual = false;
+  bool _validando = false;
+
+  BannerVerificacionEstado? _estadoBanner;
+  String? _mensajeBanner;
+  DateTime? _fechaVerificacionOk;
+
+  @override
+  void initState() {
+    super.initState();
+    _paisSeleccionado = _paises.first;
+    _tipoDocumentoSeleccionado = _tiposDocumento.first;
+    _emitirBarraEstado();
+  }
+
+  @override
+  void dispose() {
+    _numeroDocumentoController.dispose();
+    _nombresController.dispose();
+    _apellidoPaternoController.dispose();
+    _apellidoMaternoController.dispose();
+    _fechaNacimientoController.dispose();
+    _codigoVerificacionController.dispose();
+    super.dispose();
+  }
+
+  void _emitirBarraEstado() {
+    widget.onBarraEstadoChanged(
+      RegistroPersonasBarraEstado(
+        mostrar: _mostrarInfoPersonal,
+        habilitarGuardar: _puedeGuardar(),
+        onCancelar: _cancelar,
+        onGuardar: _guardar,
+      ),
+    );
+  }
+
+  bool _puedeGuardar() {
+    return _paisSeleccionado != null &&
+        _tipoDocumentoSeleccionado != null &&
+        _numeroDocumentoController.text.trim().isNotEmpty &&
+        _nombresController.text.trim().isNotEmpty &&
+        _apellidoPaternoController.text.trim().isNotEmpty;
+  }
+
+  void _actualizarEstado(void Function() accion) {
+    setState(() {
+      accion();
+    });
+    _emitirBarraEstado();
+  }
+
+  Future<void> _validarDocumento() async {
+    final String numero = _numeroDocumentoController.text.trim();
+
+    if (numero.isEmpty) {
+      _mostrarMensaje('Ingrese número de documento para validar.');
+      return;
+    }
+
+    _actualizarEstado(() {
+      _validando = true;
+      _estadoBanner = BannerVerificacionEstado.validando;
+      _mensajeBanner = 'Validando documento...';
+      _mostrarInfoPersonal = false;
+      _modoManual = false;
+    });
+
+    try {
+      final cliente = Supabase.instance.client;
+      final respuesta = await cliente.rpc(
+        'DocsIdPeruDNI_consultor',
+        params: {'p_dni': numero},
+      );
+
+      _actualizarEstado(() {
+        _validando = false;
+        _mostrarInfoPersonal = true;
+        _modoManual = false;
+        _aplicarRespuesta(respuesta);
+      });
+    } catch (error) {
+      _actualizarEstado(() {
+        _validando = false;
+        _estadoBanner = BannerVerificacionEstado.error;
+        _mensajeBanner = 'No se pudo validar el documento.';
+        _mostrarInfoPersonal = false;
+      });
+    }
+  }
+
+  void _registrarManual() {
+    _actualizarEstado(() {
+      _modoManual = true;
+      _mostrarInfoPersonal = true;
+      _estadoBanner = null;
+      _mensajeBanner = null;
+      _fechaVerificacionOk = null;
+    });
+  }
+
+  void _aplicarRespuesta(dynamic respuesta) {
+    _estadoBanner = null;
+    _mensajeBanner = null;
+    _fechaVerificacionOk = null;
+
+    if (respuesta is Map<String, dynamic>) {
+      final persona = respuesta['persona'];
+      if (persona is Map<String, dynamic>) {
+        _nombresController.text = '${persona['nombres'] ?? ''}'.trim();
+        _apellidoPaternoController.text =
+            '${persona['apellido_paterno'] ?? ''}'.trim();
+        _apellidoMaternoController.text =
+            '${persona['apellido_materno'] ?? ''}'.trim();
+        _generoSeleccionado = persona['genero'] as String?;
+        _fechaNacimiento = _parseFecha(persona['fecha_nacimiento']);
+        _fechaNacimientoController.text =
+            _fechaNacimiento != null ? _formatearFecha(_fechaNacimiento!) : '';
+      }
+
+      final documento = respuesta['documento'];
+      if (documento is Map<String, dynamic>) {
+        _codigoVerificacionController.text =
+            '${documento['codigo_verificacion'] ?? ''}'.trim();
+      }
+
+      final fechaVerificacionRaw = respuesta['ultima_verificacion_ok'];
+      _fechaVerificacionOk = _parseFecha(fechaVerificacionRaw);
+    }
+
+    if (_fechaVerificacionOk != null) {
+      _estadoBanner = BannerVerificacionEstado.verificado;
+      _mensajeBanner =
+          'Verificado el: ${_formatearFechaHora(_fechaVerificacionOk!)}';
+    }
+  }
+
+  DateTime? _parseFecha(dynamic valor) {
+    if (valor == null) {
+      return null;
+    }
+    if (valor is DateTime) {
+      return valor;
+    }
+    return DateTime.tryParse(valor.toString());
+  }
+
+  String _formatearFecha(DateTime fecha) {
+    const meses = [
+      'ENE',
+      'FEB',
+      'MAR',
+      'ABR',
+      'MAY',
+      'JUN',
+      'JUL',
+      'AGO',
+      'SEP',
+      'OCT',
+      'NOV',
+      'DIC',
+    ];
+    final String mes = meses[fecha.month - 1];
+    return '${fecha.day.toString().padLeft(2, '0')} $mes ${fecha.year}';
+  }
+
+  String _formatearFechaHora(DateTime fecha) {
+    final String fechaBase = _formatearFecha(fecha);
+    final String hora =
+        '${fecha.hour.toString().padLeft(2, '0')}:${fecha.minute.toString().padLeft(2, '0')}';
+    return '$fechaBase, $hora';
+  }
+
+  void _cancelar() {
+    Navigator.of(context).maybePop();
+  }
+
+  void _guardar() {
+    if (!_puedeGuardar()) {
+      _mostrarMensaje('Completa los campos obligatorios.');
+      return;
+    }
+
+    // TODO: Implementar guardado final a tablas propias.
+    _mostrarMensaje('Guardado pendiente de implementación.');
+  }
+
+  void _mostrarMensaje(String mensaje) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(mensaje)),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+      child: Column(
+        children: [
+          SeccionDocIdentidadMol( // SeccionDocIdentidadMol (seccion_doc_identidad_mol.dart)
+            paises: _paises,
+            tiposDocumento: _tiposDocumento,
+            paisSeleccionado: _paisSeleccionado,
+            tipoSeleccionado: _tipoDocumentoSeleccionado,
+            numeroDocumentoController: _numeroDocumentoController,
+            validando: _validando,
+            onPaisChanged: (valor) =>
+                _actualizarEstado(() => _paisSeleccionado = valor),
+            onTipoChanged: (valor) =>
+                _actualizarEstado(() => _tipoDocumentoSeleccionado = valor),
+            onNumeroDocumentoChanged: (_) => _actualizarEstado(() {}),
+            onValidar: _validarDocumento,
+            onRegistrarManual: _registrarManual,
+          ),
+          if (_estadoBanner != null && _mensajeBanner != null) ...[
+            const SizedBox(height: 16),
+            BannerVerificacionMol( // BannerVerificacionMol (banner_verificacion_mol.dart)
+              estado: _estadoBanner!,
+              mensaje: _mensajeBanner!,
+            ),
+          ],
+          if (_mostrarInfoPersonal) ...[
+            const SizedBox(height: 20),
+            SeccionInfoPersonalMol( // SeccionInfoPersonalMol (seccion_info_personal_mol.dart)
+              nombresController: _nombresController,
+              apellidoPaternoController: _apellidoPaternoController,
+              apellidoMaternoController: _apellidoMaternoController,
+              fechaNacimientoController: _fechaNacimientoController,
+              codigoVerificacionController: _codigoVerificacionController,
+              generos: _generos,
+              generoSeleccionado: _generoSeleccionado,
+              fechaNacimiento: _fechaNacimiento,
+              readOnly: !_modoManual,
+              onNombresChanged: (_) => _actualizarEstado(() {}),
+              onApellidoPaternoChanged: (_) => _actualizarEstado(() {}),
+              onApellidoMaternoChanged: (_) => _actualizarEstado(() {}),
+              onCodigoVerificacionChanged: (_) => _actualizarEstado(() {}),
+              onGeneroChanged: (valor) =>
+                  _actualizarEstado(() => _generoSeleccionado = valor),
+              onFechaChanged: (fecha) => _actualizarEstado(() {
+                _fechaNacimiento = fecha;
+                _fechaNacimientoController.text =
+                    fecha != null ? _formatearFecha(fecha) : '';
+              }),
+            ),
+          ],
+          const SizedBox(height: 24),
+        ],
+      ),
+    );
+  }
+}
+
+/// Modelo: estado de la barra inferior del formulario.
+class RegistroPersonasBarraEstado {
+  final bool mostrar;
+  final bool habilitarGuardar;
+  final VoidCallback onCancelar;
+  final VoidCallback onGuardar;
+
+  RegistroPersonasBarraEstado({
+    required this.mostrar,
+    required this.habilitarGuardar,
+    required this.onCancelar,
+    required this.onGuardar,
+  });
+}
