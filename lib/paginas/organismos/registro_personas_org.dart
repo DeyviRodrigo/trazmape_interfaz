@@ -375,13 +375,17 @@ class _RegistroPersonasOrgState extends State<RegistroPersonasOrg> {
         return;
       }
 
+      bool tieneDatos = false;
       _actualizarEstado(() {
         _validando = false;
         _mostrarInfoPersonal = true;
         _modoManual = false;
         _dniValidado = true;
-        _aplicarRespuesta(respuesta);
+        tieneDatos = _aplicarRespuesta(respuesta);
       });
+      if (!tieneDatos) {
+        await _cargarDatosPersonaDesdeDb(numero);
+      }
     } catch (error) {
       if (!mounted) {
         return;
@@ -452,7 +456,7 @@ class _RegistroPersonasOrgState extends State<RegistroPersonasOrg> {
     return [];
   }
 
-  void _aplicarRespuesta(dynamic respuesta) {
+  bool _aplicarRespuesta(dynamic respuesta) {
     _estadoBanner = null;
     _mensajeBanner = null;
     _fechaVerificacionOk = null;
@@ -463,7 +467,7 @@ class _RegistroPersonasOrgState extends State<RegistroPersonasOrg> {
       _mensajeBanner = 'Respuesta inválida del servicio.';
       _mostrarInfoPersonal = false;
       _dniValidado = false;
-      return;
+      return false;
     }
 
     final String? modo = respuestaMap['modo'] as String?;
@@ -495,9 +499,6 @@ class _RegistroPersonasOrgState extends State<RegistroPersonasOrg> {
       _fechaNacimiento = _parseFecha(personaMap['fecha_nacimiento']);
       _fechaNacimientoController.text =
           _fechaNacimiento != null ? _formatearFecha(_fechaNacimiento!) : '';
-    } else {
-      _estadoBanner = BannerVerificacionEstado.error;
-      _mensajeBanner = 'No se recibieron datos de persona.';
     }
 
     if (tieneDocumento) {
@@ -511,6 +512,15 @@ class _RegistroPersonasOrgState extends State<RegistroPersonasOrg> {
           '${documentoMap['cod_verificacion'] ?? ''}'.trim();
     }
 
+    _idPersona ??= '${fuente['id_persona'] ?? ''}'.trim();
+    if (_idPersona != null && _idPersona!.isEmpty) {
+      _idPersona = null;
+    }
+    _idPersonaDoc ??= '${fuente['id_persona_doc'] ?? ''}'.trim();
+    if (_idPersonaDoc != null && _idPersonaDoc!.isEmpty) {
+      _idPersonaDoc = null;
+    }
+
     final fechaVerificacionRaw = fuente['ultima_verificacion_ok'];
     _fechaVerificacionOk = _parseFecha(fechaVerificacionRaw);
 
@@ -518,6 +528,87 @@ class _RegistroPersonasOrgState extends State<RegistroPersonasOrg> {
       _estadoBanner = BannerVerificacionEstado.verificado;
       _mensajeBanner =
           'Verificado el: ${_formatearFechaHora(_fechaVerificacionOk!)}';
+    }
+
+    if (!tienePersona && _idPersona == null && _idPersonaDoc == null) {
+      _estadoBanner = BannerVerificacionEstado.error;
+      _mensajeBanner = 'No se recibieron datos de persona.';
+    }
+
+    return tienePersona || tieneDocumento;
+  }
+
+  Future<void> _cargarDatosPersonaDesdeDb(String numeroDocumento) async {
+    try {
+      final cliente = Supabase.instance.client;
+      final String? idPaisEmisor = _idPaisEmisor();
+      final String? idTipoDoc = _idTipoDocumento();
+      if (idPaisEmisor == null || idTipoDoc == null) {
+        return;
+      }
+      final dynamic respuesta = await cliente
+          .from(_tablaPersonaDocumentos)
+          .select(
+            'id_persona_doc,id_persona,cod_verificacion,fecha_verificacion,'
+            'personas(nombres,apellido_paterno,apellido_materno,fecha_nacimiento,genero)',
+          )
+          .eq('id_pais_emisor', idPaisEmisor)
+          .eq('id_tipo_doc', idTipoDoc)
+          .eq('num_documento', numeroDocumento)
+          .maybeSingle();
+      if (respuesta == null) {
+        _actualizarEstado(() {
+          _estadoBanner = BannerVerificacionEstado.error;
+          _mensajeBanner = 'No se recibieron datos de persona.';
+        });
+        return;
+      }
+      final Map<String, dynamic> documentoMap = respuesta;
+      final dynamic persona = documentoMap['personas'];
+      if (persona is Map<String, dynamic>) {
+        _actualizarEstado(() {
+          _idPersona =
+              '${documentoMap['id_persona'] ?? persona['id_persona'] ?? ''}'
+                  .trim();
+          if (_idPersona != null && _idPersona!.isEmpty) {
+            _idPersona = null;
+          }
+          _idPersonaDoc = '${documentoMap['id_persona_doc'] ?? ''}'.trim();
+          if (_idPersonaDoc != null && _idPersonaDoc!.isEmpty) {
+            _idPersonaDoc = null;
+          }
+          _nombresController.text = '${persona['nombres'] ?? ''}'.trim();
+          _apellidoPaternoController.text =
+              '${persona['apellido_paterno'] ?? ''}'.trim();
+          _apellidoMaternoController.text =
+              '${persona['apellido_materno'] ?? ''}'.trim();
+          _generoSeleccionado = persona['genero'] as String?;
+          _fechaNacimiento = _parseFecha(persona['fecha_nacimiento']);
+          _fechaNacimientoController.text =
+              _fechaNacimiento != null ? _formatearFecha(_fechaNacimiento!) : '';
+          _codigoVerificacionController.text =
+              '${documentoMap['cod_verificacion'] ?? ''}'.trim();
+          _fechaVerificacionOk = _parseFecha(documentoMap['fecha_verificacion']);
+          if (_fechaVerificacionOk != null) {
+            _estadoBanner = BannerVerificacionEstado.verificado;
+            _mensajeBanner =
+                'Verificado el: ${_formatearFechaHora(_fechaVerificacionOk!)}';
+          } else {
+            _estadoBanner = null;
+            _mensajeBanner = null;
+          }
+        });
+      } else {
+        _actualizarEstado(() {
+          _estadoBanner = BannerVerificacionEstado.error;
+          _mensajeBanner = 'No se recibieron datos de persona.';
+        });
+      }
+    } catch (_) {
+      _actualizarEstado(() {
+        _estadoBanner = BannerVerificacionEstado.error;
+        _mensajeBanner = 'No se pudo cargar la información de la persona.';
+      });
     }
   }
 
