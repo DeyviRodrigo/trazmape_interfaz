@@ -18,6 +18,8 @@ class BannerVerificacionMol extends StatelessWidget {
         return const Color(0xFF1E293B);
       case BannerVerificacionEstado.verificado:
         return const Color(0xFF0E3B2E);
+      case BannerVerificacionEstado.manual:
+        return const Color(0xFF1F2A44);
       case BannerVerificacionEstado.error:
         return const Color(0xFF3B1F1F);
     }
@@ -29,6 +31,8 @@ class BannerVerificacionMol extends StatelessWidget {
         return Theme.of(context).colorScheme.primary;
       case BannerVerificacionEstado.verificado:
         return const Color(0xFF31D0AA);
+      case BannerVerificacionEstado.manual:
+        return const Color(0xFF9BB2FF);
       case BannerVerificacionEstado.error:
         return Theme.of(context).colorScheme.error;
     }
@@ -40,6 +44,8 @@ class BannerVerificacionMol extends StatelessWidget {
         return Icons.hourglass_bottom_rounded;
       case BannerVerificacionEstado.verificado:
         return Icons.verified_rounded;
+      case BannerVerificacionEstado.manual:
+        return Icons.edit_note_rounded;
       case BannerVerificacionEstado.error:
         return Icons.error_outline_rounded;
     }
@@ -79,5 +85,6 @@ class BannerVerificacionMol extends StatelessWidget {
 enum BannerVerificacionEstado {
   validando,
   verificado,
+  manual,
   error,
 }

@@ -1,4 +1,6 @@
 /// Archivo: organismo con lógica del formulario Registro de personas.
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -21,6 +23,7 @@ class RegistroPersonasOrg extends StatefulWidget {
 
 class _RegistroPersonasOrgState extends State<RegistroPersonasOrg> {
   static const String _tablaPersonas = 'personas';
+  static const String _tablaPersonaDocumentos = 'persona_documentos';
   final List<String> _paises = ['Perú'];
   final List<String> _tiposDocumento = ['DNI', 'CE'];
   final List<String> _generos = ['Masculino', 'Femenino', 'Otro'];
@@ -50,6 +53,8 @@ class _RegistroPersonasOrgState extends State<RegistroPersonasOrg> {
   BannerVerificacionEstado? _estadoBanner;
   String? _mensajeBanner;
   DateTime? _fechaVerificacionOk;
+  String? _idPersona;
+  String? _idPersonaDoc;
 
   @override
   void initState() {
@@ -116,6 +121,8 @@ class _RegistroPersonasOrgState extends State<RegistroPersonasOrg> {
       _mostrarInfoPersonal = false;
       _modoManual = false;
       _dniValidado = false;
+      _idPersona = null;
+      _idPersonaDoc = null;
     });
 
     try {
@@ -162,6 +169,17 @@ class _RegistroPersonasOrgState extends State<RegistroPersonasOrg> {
   }
 
   Map<String, dynamic>? _extraerMapa(dynamic respuesta) {
+    if (respuesta is PostgrestResponse) {
+      return _extraerMapa(respuesta.data);
+    }
+    if (respuesta is String) {
+      try {
+        final dynamic decodificado = jsonDecode(respuesta);
+        return _extraerMapa(decodificado);
+      } catch (_) {
+        return null;
+      }
+    }
     if (respuesta is Map<String, dynamic>) {
       return respuesta;
     }
@@ -204,6 +222,10 @@ class _RegistroPersonasOrgState extends State<RegistroPersonasOrg> {
 
     if (tienePersona) {
       final Map<String, dynamic> personaMap = persona;
+      _idPersona = '${personaMap['id_persona'] ?? personaMap['id'] ?? ''}'.trim();
+      if (_idPersona != null && _idPersona!.isEmpty) {
+        _idPersona = null;
+      }
       _nombresController.text = '${personaMap['nombres'] ?? ''}'.trim();
       _apellidoPaternoController.text =
           '${personaMap['apellido_paterno'] ?? ''}'.trim();
@@ -220,6 +242,11 @@ class _RegistroPersonasOrgState extends State<RegistroPersonasOrg> {
 
     if (tieneDocumento) {
       final Map<String, dynamic> documentoMap = documento;
+      _idPersonaDoc =
+          '${documentoMap['id_persona_doc'] ?? documentoMap['id'] ?? ''}'.trim();
+      if (_idPersonaDoc != null && _idPersonaDoc!.isEmpty) {
+        _idPersonaDoc = null;
+      }
       _codigoVerificacionController.text =
           '${documentoMap['cod_verificacion'] ?? ''}'.trim();
     }
@@ -284,6 +311,16 @@ class _RegistroPersonasOrgState extends State<RegistroPersonasOrg> {
     _actualizarEstado(_limpiarFormulario);
   }
 
+  int? _idPaisEmisor() {
+    const ids = {'Perú': 1};
+    return ids[_paisSeleccionado];
+  }
+
+  int? _idTipoDocumento() {
+    const ids = {'DNI': 1, 'CE': 2};
+    return ids[_tipoDocumentoSeleccionado];
+  }
+
   Future<void> _guardar() async {
     if (!_puedeGuardar()) {
       _mostrarMensaje('Completa los campos obligatorios.');
@@ -292,22 +329,122 @@ class _RegistroPersonasOrgState extends State<RegistroPersonasOrg> {
 
     try {
       final cliente = Supabase.instance.client;
-      await cliente.from(_tablaPersonas).insert({
-        'pais': _paisSeleccionado,
-        'tipo_documento': _tipoDocumentoSeleccionado,
-        'numero_documento': _numeroDocumentoController.text.trim(),
-        'nombres': _nombresController.text.trim(),
-        'apellido_paterno': _apellidoPaternoController.text.trim(),
-        'apellido_materno': _apellidoMaternoController.text.trim(),
-        'fecha_nacimiento': _fechaNacimiento?.toIso8601String(),
-        'genero': _generoSeleccionado,
-        'codigo_verificacion': _codigoVerificacionController.text.trim(),
-        'verificado': _fechaVerificacionOk != null,
-        'ultima_verificacion_ok': _fechaVerificacionOk?.toIso8601String(),
-      });
+      if (_dniValidado &&
+          !_modoManual &&
+          _idPersona != null &&
+          _idPersona!.isNotEmpty) {
+        // TODO: Cuando se integre la API robusta, revisar completitud y bloqueo de edición.
+        await cliente.from(_tablaPersonas).update({
+          'fecha_nacimiento': _fechaNacimiento?.toIso8601String(),
+          'genero': _generoSeleccionado,
+        }).eq('id_persona', _idPersona);
 
-      _mostrarMensaje('Registro guardado. Puedes ingresar uno nuevo.');
-      _actualizarEstado(_limpiarFormulario);
+        _mostrarMensaje('Datos complementarios guardados');
+        return;
+      }
+
+      if (_modoManual) {
+        final int? idPaisEmisor = _idPaisEmisor();
+        final int? idTipoDoc = _idTipoDocumento();
+        if (idPaisEmisor == null || idTipoDoc == null) {
+          _mostrarMensaje('Selecciona país y tipo de documento válidos.');
+          return;
+        }
+
+        final String numeroDocumento = _numeroDocumentoController.text.trim();
+        final dynamic existente = await cliente
+            .from(_tablaPersonaDocumentos)
+            .select('id_persona_doc,id_persona')
+            .eq('id_pais_emisor', idPaisEmisor)
+            .eq('id_tipo_doc', idTipoDoc)
+            .eq('num_documento', numeroDocumento)
+            .maybeSingle();
+
+        final DateTime ahora = DateTime.now();
+        if (existente != null) {
+          final Map<String, dynamic> existenteMap = existente;
+          _idPersonaDoc =
+              '${existenteMap['id_persona_doc'] ?? existenteMap['id'] ?? ''}'
+                  .trim();
+          if (_idPersonaDoc != null && _idPersonaDoc!.isEmpty) {
+            _idPersonaDoc = null;
+          }
+          _idPersona =
+              '${existenteMap['id_persona'] ?? existenteMap['id_persona_ref'] ?? ''}'
+                  .trim();
+          if (_idPersona != null && _idPersona!.isEmpty) {
+            _idPersona = null;
+          }
+
+          if (_idPersona != null) {
+            await cliente.from(_tablaPersonas).update({
+              'nombres': _nombresController.text.trim(),
+              'apellido_paterno': _apellidoPaternoController.text.trim(),
+              'apellido_materno': _apellidoMaternoController.text.trim(),
+              'fecha_nacimiento': _fechaNacimiento?.toIso8601String(),
+              'genero': _generoSeleccionado,
+            }).eq('id_persona', _idPersona);
+          }
+
+          if (_idPersonaDoc != null) {
+            await cliente.from(_tablaPersonaDocumentos).update({
+              'verificado': false,
+              'fuente_verificacion': 'MANUAL',
+              'fecha_verificacion': ahora.toIso8601String(),
+            }).eq('id_persona_doc', _idPersonaDoc);
+          }
+        } else {
+          final dynamic personaCreada = await cliente
+              .from(_tablaPersonas)
+              .insert({
+                'nombres': _nombresController.text.trim(),
+                'apellido_paterno': _apellidoPaternoController.text.trim(),
+                'apellido_materno': _apellidoMaternoController.text.trim(),
+                'fecha_nacimiento': _fechaNacimiento?.toIso8601String(),
+                'genero': _generoSeleccionado,
+              })
+              .select('id_persona')
+              .single();
+          final Map<String, dynamic> personaMap = personaCreada;
+          _idPersona = '${personaMap['id_persona'] ?? personaMap['id'] ?? ''}'
+              .trim();
+          if (_idPersona != null && _idPersona!.isEmpty) {
+            _idPersona = null;
+          }
+
+          final dynamic documentoCreado = await cliente
+              .from(_tablaPersonaDocumentos)
+              .insert({
+                'id_persona': _idPersona,
+                'id_pais_emisor': idPaisEmisor,
+                'id_tipo_doc': idTipoDoc,
+                'num_documento': numeroDocumento,
+                'verificado': false,
+                'fuente_verificacion': 'MANUAL',
+                'fecha_verificacion': ahora.toIso8601String(),
+              })
+              .select('id_persona_doc')
+              .single();
+          final Map<String, dynamic> documentoMap = documentoCreado;
+          _idPersonaDoc =
+              '${documentoMap['id_persona_doc'] ?? documentoMap['id'] ?? ''}'
+                  .trim();
+          if (_idPersonaDoc != null && _idPersonaDoc!.isEmpty) {
+            _idPersonaDoc = null;
+          }
+        }
+
+        _actualizarEstado(() {
+          _estadoBanner = BannerVerificacionEstado.manual;
+          _mensajeBanner = 'Registrado manualmente';
+          _fechaVerificacionOk = null;
+          _dniValidado = false;
+        });
+        _mostrarMensaje('Registro guardado manualmente.');
+        return;
+      }
+
+      _mostrarMensaje('No se pudo determinar el modo de guardado.');
     } catch (error) {
       _mostrarMensaje('No se pudo guardar el registro.');
     }
@@ -329,6 +466,8 @@ class _RegistroPersonasOrgState extends State<RegistroPersonasOrg> {
     _estadoBanner = null;
     _mensajeBanner = null;
     _fechaVerificacionOk = null;
+    _idPersona = null;
+    _idPersonaDoc = null;
     _paisSeleccionado = _paises.first;
     _tipoDocumentoSeleccionado = _tiposDocumento.first;
   }
