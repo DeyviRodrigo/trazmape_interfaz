@@ -27,6 +27,7 @@ class _RegistroPersonasOrgState extends State<RegistroPersonasOrg> {
   final List<String> _paises = [];
   final List<String> _tiposDocumento = [];
   final Map<String, String> _paisIdPorNombre = {};
+  final Map<String, String> _paisIsoPorNombre = {};
   final Map<String, String> _documentoIdPorEtiqueta = {};
   List<Map<String, dynamic>> _formatosDocumento = [];
   final List<String> _generos = ['Masculino', 'Femenino', 'Otro'];
@@ -113,8 +114,9 @@ class _RegistroPersonasOrgState extends State<RegistroPersonasOrg> {
       final cliente = Supabase.instance.client;
       final respuesta = await cliente
           .from('paises')
-          .select('id_pais,nombre,nombre_pais')
-          .order('nombre', ascending: true);
+          .select('id_pais,nombre_pais,iso2,activo')
+          .eq('activo', true)
+          .order('nombre_pais', ascending: true);
       final lista = _extraerLista(respuesta);
       if (lista.isEmpty) {
         return;
@@ -122,16 +124,29 @@ class _RegistroPersonasOrgState extends State<RegistroPersonasOrg> {
       _actualizarEstado(() {
         _paises.clear();
         _paisIdPorNombre.clear();
+        _paisIsoPorNombre.clear();
+        String? paisDefecto;
         _paises.addAll(lista.map((item) {
           final Map<String, dynamic> pais = item;
           final String nombre = _nombrePais(pais);
           final String idPais = '${pais['id_pais'] ?? ''}'.trim();
+          final String iso2 = '${pais['iso2'] ?? ''}'.trim();
           if (nombre.isNotEmpty && idPais.isNotEmpty) {
             _paisIdPorNombre[nombre] = idPais;
           }
+          if (nombre.isNotEmpty && iso2.isNotEmpty) {
+            _paisIsoPorNombre[nombre] = iso2;
+          }
+          if (paisDefecto == null &&
+              nombre.isNotEmpty &&
+              (iso2 == 'PE' || nombre.toLowerCase() == 'perú')) {
+            paisDefecto = nombre;
+          }
           return nombre;
         }).where((nombre) => nombre.isNotEmpty));
-        if (_paises.isNotEmpty &&
+        if (paisDefecto != null) {
+          _paisSeleccionado = paisDefecto;
+        } else if (_paises.isNotEmpty &&
             (_paisSeleccionado == null ||
                 !_paises.contains(_paisSeleccionado))) {
           _paisSeleccionado = _paises.first;
@@ -141,6 +156,7 @@ class _RegistroPersonasOrgState extends State<RegistroPersonasOrg> {
     } catch (_) {
       _actualizarEstado(() {
         _paisIdPorNombre.clear();
+        _paisIsoPorNombre.clear();
         if (_paises.isEmpty) {
           _paises.add('Perú');
           _paisSeleccionado = _paises.first;
@@ -151,10 +167,6 @@ class _RegistroPersonasOrgState extends State<RegistroPersonasOrg> {
   }
 
   String _nombrePais(Map<String, dynamic> pais) {
-    final String nombre = '${pais['nombre'] ?? ''}'.trim();
-    if (nombre.isNotEmpty) {
-      return nombre;
-    }
     return '${pais['nombre_pais'] ?? ''}'.trim();
   }
 
@@ -219,7 +231,23 @@ class _RegistroPersonasOrgState extends State<RegistroPersonasOrg> {
         if (_tiposDocumento.isNotEmpty &&
             (_tipoDocumentoSeleccionado == null ||
                 !_tiposDocumento.contains(_tipoDocumentoSeleccionado))) {
-          _tipoDocumentoSeleccionado = _tiposDocumento.first;
+          final String? iso2 = _paisIsoPorNombre[_paisSeleccionado ?? ''];
+          if (iso2 == 'PE') {
+            final String? etiquetaDni = documentosOrdenados
+                .whereType<Map<String, dynamic>>()
+                .map(_etiquetaDocumento)
+                .firstWhere(
+                  (etiqueta) => etiqueta.startsWith('DNI'),
+                  orElse: () => '',
+                );
+            if (etiquetaDni != null && etiquetaDni.isNotEmpty) {
+              _tipoDocumentoSeleccionado = etiquetaDni;
+            } else {
+              _tipoDocumentoSeleccionado = _tiposDocumento.first;
+            }
+          } else {
+            _tipoDocumentoSeleccionado = _tiposDocumento.first;
+          }
         }
       });
       await _cargarFormatosDocumento(_idDocumentoSeleccionado());
