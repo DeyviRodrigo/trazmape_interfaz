@@ -24,8 +24,11 @@ class RegistroPersonasOrg extends StatefulWidget {
 class _RegistroPersonasOrgState extends State<RegistroPersonasOrg> {
   static const String _tablaPersonas = 'personas';
   static const String _tablaPersonaDocumentos = 'persona_documentos';
-  final List<String> _paises = ['Perú'];
-  final List<String> _tiposDocumento = ['DNI', 'CE'];
+  final List<String> _paises = [];
+  final List<String> _tiposDocumento = [];
+  final Map<String, String> _paisIdPorNombre = {};
+  final Map<String, String> _documentoIdPorEtiqueta = {};
+  List<Map<String, dynamic>> _formatosDocumento = [];
   final List<String> _generos = ['Masculino', 'Femenino', 'Otro'];
 
   final TextEditingController _numeroDocumentoController =
@@ -59,9 +62,8 @@ class _RegistroPersonasOrgState extends State<RegistroPersonasOrg> {
   @override
   void initState() {
     super.initState();
-    _paisSeleccionado = _paises.first;
-    _tipoDocumentoSeleccionado = _tiposDocumento.first;
     _emitirBarraEstado();
+    _cargarPaises();
   }
 
   @override
@@ -106,11 +108,191 @@ class _RegistroPersonasOrgState extends State<RegistroPersonasOrg> {
     _emitirBarraEstado();
   }
 
+  Future<void> _cargarPaises() async {
+    try {
+      final cliente = Supabase.instance.client;
+      final respuesta = await cliente
+          .from('paises')
+          .select('id_pais,nombre,nombre_pais')
+          .order('nombre', ascending: true);
+      final lista = _extraerLista(respuesta);
+      if (lista.isEmpty) {
+        return;
+      }
+      _actualizarEstado(() {
+        _paises.clear();
+        _paisIdPorNombre.clear();
+        _paises.addAll(lista.map((item) {
+          final Map<String, dynamic> pais = item;
+          final String nombre = _nombrePais(pais);
+          final String idPais = '${pais['id_pais'] ?? ''}'.trim();
+          if (nombre.isNotEmpty && idPais.isNotEmpty) {
+            _paisIdPorNombre[nombre] = idPais;
+          }
+          return nombre;
+        }).where((nombre) => nombre.isNotEmpty));
+        if (_paises.isNotEmpty &&
+            (_paisSeleccionado == null ||
+                !_paises.contains(_paisSeleccionado))) {
+          _paisSeleccionado = _paises.first;
+        }
+      });
+      await _cargarDocumentos();
+    } catch (_) {
+      _actualizarEstado(() {
+        _paisIdPorNombre.clear();
+        if (_paises.isEmpty) {
+          _paises.add('Perú');
+          _paisSeleccionado = _paises.first;
+        }
+      });
+      await _cargarDocumentos();
+    }
+  }
+
+  String _nombrePais(Map<String, dynamic> pais) {
+    final String nombre = '${pais['nombre'] ?? ''}'.trim();
+    if (nombre.isNotEmpty) {
+      return nombre;
+    }
+    return '${pais['nombre_pais'] ?? ''}'.trim();
+  }
+
+  Future<void> _cargarDocumentos() async {
+    try {
+      final cliente = Supabase.instance.client;
+      final String? idPais = _paisIdPorNombre[_paisSeleccionado ?? ''];
+      var consulta = cliente
+          .from('documentos_identidad')
+          .select('id_doc,codigo,nombre_documento,pais_aplica')
+          .eq('activo', true);
+      if (idPais != null && idPais.isNotEmpty) {
+        consulta = consulta.or(
+          'pais_aplica.is.null,pais_aplica.eq.$idPais',
+        );
+      } else {
+        consulta = consulta.is_('pais_aplica', null);
+      }
+      final respuesta = await consulta.order('nombre_documento');
+      final lista = _extraerLista(respuesta);
+      _actualizarEstado(() {
+        _tiposDocumento.clear();
+        _documentoIdPorEtiqueta.clear();
+        _tiposDocumento.addAll(lista.map((item) {
+          final Map<String, dynamic> documento = item;
+          final String etiqueta = _etiquetaDocumento(documento);
+          final String idDoc = '${documento['id_doc'] ?? ''}'.trim();
+          if (etiqueta.isNotEmpty && idDoc.isNotEmpty) {
+            _documentoIdPorEtiqueta[etiqueta] = idDoc;
+          }
+          return etiqueta;
+        }).where((etiqueta) => etiqueta.isNotEmpty));
+        if (_tiposDocumento.isNotEmpty &&
+            (_tipoDocumentoSeleccionado == null ||
+                !_tiposDocumento.contains(_tipoDocumentoSeleccionado))) {
+          _tipoDocumentoSeleccionado = _tiposDocumento.first;
+        }
+      });
+      await _cargarFormatosDocumento(_idDocumentoSeleccionado());
+    } catch (_) {
+      _actualizarEstado(() {
+        if (_tiposDocumento.isEmpty) {
+          _tiposDocumento.addAll(['DNI', 'CE']);
+          _tipoDocumentoSeleccionado = _tiposDocumento.first;
+        }
+        _documentoIdPorEtiqueta.clear();
+      });
+      await _cargarFormatosDocumento(_idDocumentoSeleccionado());
+    }
+  }
+
+  String _etiquetaDocumento(Map<String, dynamic> documento) {
+    final String codigo = '${documento['codigo'] ?? ''}'.trim();
+    final String nombre = '${documento['nombre_documento'] ?? ''}'.trim();
+    if (codigo.isEmpty) {
+      return nombre;
+    }
+    if (nombre.isEmpty) {
+      return codigo;
+    }
+    return '$codigo - $nombre';
+  }
+
+  String? _idDocumentoSeleccionado() {
+    return _documentoIdPorEtiqueta[_tipoDocumentoSeleccionado ?? ''];
+  }
+
+  Future<void> _cargarFormatosDocumento(String? idDoc) async {
+    if (idDoc == null || idDoc.isEmpty) {
+      _actualizarEstado(() {
+        _formatosDocumento = [];
+      });
+      return;
+    }
+    try {
+      final cliente = Supabase.instance.client;
+      final respuesta = await cliente
+          .from('documentos_identidad_formatos')
+          .select('regex_validacion,ejemplo,mensaje_error')
+          .eq('id_doc', idDoc)
+          .eq('activo', true)
+          .order('orden', ascending: true);
+      final lista = _extraerLista(respuesta);
+      _actualizarEstado(() {
+        _formatosDocumento = lista
+            .whereType<Map<String, dynamic>>()
+            .map((formato) => Map<String, dynamic>.from(formato))
+            .toList();
+      });
+    } catch (_) {
+      _actualizarEstado(() {
+        _formatosDocumento = [];
+      });
+    }
+  }
+
+  bool _validarFormatoDocumento(String numero) {
+    if (_formatosDocumento.isEmpty) {
+      return true;
+    }
+    for (final formato in _formatosDocumento) {
+      final String regex = '${formato['regex_validacion'] ?? ''}'.trim();
+      if (regex.isEmpty) {
+        continue;
+      }
+      try {
+        final RegExp expresion = RegExp(regex);
+        if (expresion.hasMatch(numero)) {
+          return true;
+        }
+      } catch (_) {
+        continue;
+      }
+    }
+    final Map<String, dynamic> formatoBase = _formatosDocumento.first;
+    final String mensaje = '${formatoBase['mensaje_error'] ?? ''}'.trim();
+    final String ejemplo = '${formatoBase['ejemplo'] ?? ''}'.trim();
+    final String mensajeFinal = ejemplo.isNotEmpty
+        ? '$mensaje Ejemplo: $ejemplo'
+        : mensaje.isNotEmpty
+            ? mensaje
+            : 'El número de documento no tiene el formato esperado.';
+    _mostrarMensaje(mensajeFinal);
+    return false;
+  }
+
   Future<void> _validarDocumento() async {
     final String numero = _numeroDocumentoController.text.trim();
 
     if (numero.isEmpty) {
       _mostrarMensaje('Ingrese número de documento para validar.');
+      return;
+    }
+    if (_tipoDocumentoSeleccionado == null) {
+      _mostrarMensaje('Selecciona el tipo de documento.');
+      return;
+    }
+    if (!_validarFormatoDocumento(numero)) {
       return;
     }
 
@@ -190,6 +372,27 @@ class _RegistroPersonasOrgState extends State<RegistroPersonasOrg> {
       }
     }
     return null;
+  }
+
+  List<dynamic> _extraerLista(dynamic respuesta) {
+    if (respuesta is PostgrestResponse) {
+      return _extraerLista(respuesta.data);
+    }
+    if (respuesta is String) {
+      try {
+        final dynamic decodificado = jsonDecode(respuesta);
+        return _extraerLista(decodificado);
+      } catch (_) {
+        return [];
+      }
+    }
+    if (respuesta is List) {
+      return respuesta;
+    }
+    if (respuesta is Map<String, dynamic>) {
+      return [respuesta];
+    }
+    return [];
   }
 
   void _aplicarRespuesta(dynamic respuesta) {
@@ -309,21 +512,40 @@ class _RegistroPersonasOrgState extends State<RegistroPersonasOrg> {
 
   void _cancelar() {
     _actualizarEstado(_limpiarFormulario);
+    _cargarDocumentos();
   }
 
-  int? _idPaisEmisor() {
-    const ids = {'Perú': 1};
-    return ids[_paisSeleccionado];
+  void _onPaisChanged(String? valor) {
+    _actualizarEstado(() {
+      _paisSeleccionado = valor;
+      _tipoDocumentoSeleccionado = null;
+    });
+    _cargarDocumentos();
   }
 
-  int? _idTipoDocumento() {
-    const ids = {'DNI': 1, 'CE': 2};
-    return ids[_tipoDocumentoSeleccionado];
+  void _onTipoDocumentoChanged(String? valor) {
+    _actualizarEstado(() {
+      _tipoDocumentoSeleccionado = valor;
+    });
+    _cargarFormatosDocumento(_idDocumentoSeleccionado());
+  }
+
+  String? _idPaisEmisor() {
+    return _paisIdPorNombre[_paisSeleccionado ?? ''];
+  }
+
+  String? _idTipoDocumento() {
+    return _documentoIdPorEtiqueta[_tipoDocumentoSeleccionado ?? ''];
   }
 
   Future<void> _guardar() async {
     if (!_puedeGuardar()) {
       _mostrarMensaje('Completa los campos obligatorios.');
+      return;
+    }
+
+    final String numeroDocumento = _numeroDocumentoController.text.trim();
+    if (_modoManual && !_validarFormatoDocumento(numeroDocumento)) {
       return;
     }
 
@@ -344,14 +566,13 @@ class _RegistroPersonasOrgState extends State<RegistroPersonasOrg> {
       }
 
       if (_modoManual) {
-        final int? idPaisEmisor = _idPaisEmisor();
-        final int? idTipoDoc = _idTipoDocumento();
+        final String? idPaisEmisor = _idPaisEmisor();
+        final String? idTipoDoc = _idTipoDocumento();
         if (idPaisEmisor == null || idTipoDoc == null) {
           _mostrarMensaje('Selecciona país y tipo de documento válidos.');
           return;
         }
 
-        final String numeroDocumento = _numeroDocumentoController.text.trim();
         final dynamic existente = await cliente
             .from(_tablaPersonaDocumentos)
             .select('id_persona_doc,id_persona')
@@ -468,8 +689,10 @@ class _RegistroPersonasOrgState extends State<RegistroPersonasOrg> {
     _fechaVerificacionOk = null;
     _idPersona = null;
     _idPersonaDoc = null;
-    _paisSeleccionado = _paises.first;
-    _tipoDocumentoSeleccionado = _tiposDocumento.first;
+    _paisSeleccionado = _paises.isNotEmpty ? _paises.first : null;
+    _tipoDocumentoSeleccionado =
+        _tiposDocumento.isNotEmpty ? _tiposDocumento.first : null;
+    _formatosDocumento = [];
   }
 
   void _mostrarMensaje(String mensaje) {
@@ -494,10 +717,8 @@ class _RegistroPersonasOrgState extends State<RegistroPersonasOrg> {
             tipoSeleccionado: _tipoDocumentoSeleccionado,
             numeroDocumentoController: _numeroDocumentoController,
             validando: _validando,
-            onPaisChanged: (valor) =>
-                _actualizarEstado(() => _paisSeleccionado = valor),
-            onTipoChanged: (valor) =>
-                _actualizarEstado(() => _tipoDocumentoSeleccionado = valor),
+            onPaisChanged: _onPaisChanged,
+            onTipoChanged: _onTipoDocumentoChanged,
             onNumeroDocumentoChanged: (_) => _actualizarEstado(() {}),
             onValidar: _validarDocumento,
             onRegistrarManual: _registrarManual,
