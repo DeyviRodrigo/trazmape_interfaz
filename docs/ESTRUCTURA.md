@@ -231,6 +231,13 @@ lib/
 			registro_personas_org.dart
 				- clase RegistroPersonasOrg: lógica y estado del formulario
 				- clase RegistroPersonasBarraEstado: estado de barra inferior
+				- _cargarPaises(): carga países activos y fija Perú por defecto
+				- _cargarDocumentos(): carga documentos por país y globales
+				- _cargarFormatosDocumento(): obtiene formatos de documento
+				- _validarDocumento(): valida documento y consume RPC
+				- _cargarDatosPersonaDesdeDb(): carga datos desde persona_documentos
+				- _obtenerIdPersonaPorDocumento(): obtiene id_persona por documento
+				- _guardar(): guarda datos editables según modo
 				- depende de:
 					- paginas/moleculas/seccion_doc_identidad_mol.dart (SeccionDocIdentidadMol)
 					- paginas/moleculas/seccion_info_personal_mol.dart (SeccionInfoPersonalMol)
@@ -297,3 +304,8 @@ docs/
 
 	LEIDO.md
 		- constancia de lectura de documentación base
+
+supabase/
+	sql/
+		personas_manual_verificacion.sql
+			- script SQL: agrega campos de verificación manual en persona_documentos

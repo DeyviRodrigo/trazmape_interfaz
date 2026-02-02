@@ -612,6 +612,32 @@ class _RegistroPersonasOrgState extends State<RegistroPersonasOrg> {
     }
   }
 
+  Future<String?> _obtenerIdPersonaPorDocumento(String numeroDocumento) async {
+    try {
+      final cliente = Supabase.instance.client;
+      final String? idPaisEmisor = _idPaisEmisor();
+      final String? idTipoDoc = _idTipoDocumento();
+      if (idPaisEmisor == null || idTipoDoc == null) {
+        return null;
+      }
+      final dynamic respuesta = await cliente
+          .from(_tablaPersonaDocumentos)
+          .select('id_persona')
+          .eq('id_pais_emisor', idPaisEmisor)
+          .eq('id_tipo_doc', idTipoDoc)
+          .eq('num_documento', numeroDocumento)
+          .maybeSingle();
+      if (respuesta == null) {
+        return null;
+      }
+      final Map<String, dynamic> documentoMap = respuesta;
+      final String idPersona = '${documentoMap['id_persona'] ?? ''}'.trim();
+      return idPersona.isNotEmpty ? idPersona : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
   bool _esSoloFechaGeneroEditable() {
     // TODO: Revisar API de verificación para determinar si los datos son completos.
     // Si la API entrega datos completos verificados, ningún campo debe ser editable.
@@ -709,6 +735,23 @@ class _RegistroPersonasOrgState extends State<RegistroPersonasOrg> {
           'fecha_nacimiento': _fechaNacimiento?.toIso8601String(),
           'genero': _generoSeleccionado,
         }).eq('id_persona', idPersona);
+
+        _mostrarMensaje('Datos complementarios guardados');
+        return;
+      }
+      if (_dniValidado && !_modoManual) {
+        final String? idPersonaFinal =
+            _idPersona ?? await _obtenerIdPersonaPorDocumento(numeroDocumento);
+        if (idPersonaFinal == null || idPersonaFinal.isEmpty) {
+          _mostrarMensaje('No se pudo guardar el registro.');
+          return;
+        }
+        _idPersona = idPersonaFinal;
+        // TODO: Cuando se integre la API robusta, revisar completitud y bloqueo de edición.
+        await cliente.from(_tablaPersonas).update({
+          'fecha_nacimiento': _fechaNacimiento?.toIso8601String(),
+          'genero': _generoSeleccionado,
+        }).eq('id_persona', idPersonaFinal);
 
         _mostrarMensaje('Datos complementarios guardados');
         return;
